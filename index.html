@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -5,134 +6,419 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#102b50">
 <title>EasyDocs Lanka</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.2/jspdf.umd.min.js"></script>
 <style>
+:root{--navy:#102b50;--blue:#1763b0;--bg:#f2f5fa;--muted:#68788e;--green:#16845b;--red:#c43e48}
 *{box-sizing:border-box}
-body{
- margin:0;
- font-family:-apple-system,BlinkMacSystemFont,sans-serif;
- background:#f3f6fb;color:#17243a;
-}
-header{
- background:#102b50;color:white;
- padding:25px 20px;border-radius:0 0 22px 22px;
-}
+body{margin:0;background:var(--bg);color:#17243a;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+header{background:var(--navy);color:white;padding:23px 18px 18px}
 header h1{margin:0;font-size:25px}
-header p{opacity:.8;margin-bottom:0}
-main{padding:20px;max-width:600px;margin:auto}
-.card{
- background:white;padding:20px;border-radius:18px;
- margin-bottom:16px;
- box-shadow:0 3px 15px #102b5010;
-}
-h2{font-size:19px;margin-top:0}
-input,textarea{
- width:100%;padding:13px;margin:7px 0 15px;
- border:1px solid #dce2eb;border-radius:10px;
- font-size:16px;background:white;
-}
-button{
- border:0;border-radius:11px;padding:14px;
- font-size:16px;font-weight:600;cursor:pointer;
-}
-.primary{background:#1457a5;color:white;width:100%}
-.secondary{background:#eaf1fa;color:#17477f;width:100%}
-.stat{font-size:28px;font-weight:bold;color:#1457a5}
-small{color:#65748b}
+header p{margin:6px 0 0;color:#cbd7e8;font-size:13px}
+main{max-width:760px;margin:auto;padding:16px 13px 35px}
+nav{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:16px}
+nav button{background:white;color:#52647d;padding:12px 3px;font-size:12px;border-radius:10px}
+nav button.active{background:var(--navy);color:white}
+button{border:0;border-radius:10px;padding:12px 15px;font-size:14px;font-weight:650;cursor:pointer}
+.primary{background:var(--blue);color:white}
+.secondary{background:#e8f0fa;color:#164b82}
+.danger{background:#fff0f0;color:var(--red)}
+.card{background:white;border-radius:16px;padding:17px;margin-bottom:14px;box-shadow:0 3px 14px #132c5010}
+h2{font-size:18px;margin:0 0 15px}
+h3{font-size:15px;margin:0 0 10px}
+label{display:block;font-size:12px;color:var(--muted);margin:10px 0 5px}
+input,textarea,select{width:100%;padding:12px;border:1px solid #dce3ed;border-radius:9px;background:white;font:inherit;font-size:15px;color:#17243a}
+textarea{min-height:65px;resize:vertical}
+.row{display:flex;gap:9px;align-items:center}
+.row>*{flex:1;min-width:0}
+.actions{display:flex;gap:7px;margin-top:10px}
+.actions button{flex:1}
+.item{padding:13px 0;border-bottom:1px solid #edf0f4}
+.item:last-child{border:0}
+.muted{color:var(--muted);font-size:12px}
+.amount{font-weight:750;font-variant-numeric:tabular-nums}
+.totalbox{background:#f2f6fc;padding:14px;border-radius:12px;margin-top:12px}
+.totalrow{display:flex;justify-content:space-between;padding:6px 0;font-size:14px}
+.grand{font-size:19px;font-weight:800;color:var(--navy)}
+.status{display:inline-block;padding:5px 9px;border-radius:20px;font-size:11px;font-weight:700}
+.paid{background:#e1f5ea;color:#14794b}
+.partial{background:#fff1d9;color:#95600a}
+.unpaid{background:#ffe5e6;color:#b22c39}
+.hidden{display:none!important}
+.search{margin-bottom:12px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.smallbtn{padding:8px;font-size:12px}
+footer{text-align:center;color:#8995a6;font-size:11px;padding:15px}
 </style>
 </head>
 <body>
 <header>
- <h1>EasyDocs Lanka</h1>
- <p>Smart Invoicing Made Simple</p>
+<h1>EasyDocs Lanka</h1>
+<p>Smart Invoicing Made Simple</p>
 </header>
+
 <main>
- <section class="card">
-  <small>WELCOME</small>
-  <h2>Invoice Dashboard</h2>
-  <p>Total Saved Invoices</p>
-  <div class="stat" id="count">0</div>
- </section>
+<nav>
+<button class="active" data-tab="dashboard">Home</button>
+<button data-tab="invoices">Invoices</button>
+<button data-tab="customers">Customers</button>
+<button data-tab="items">Items</button>
+</nav>
 
- <section class="card">
-  <h2>Create New Invoice</h2>
-  <label>Customer Name</label>
-  <input id="customer" placeholder="Customer name">
+<section id="dashboard">
+<div class="card">
+<h2>Business Dashboard</h2>
+<div class="grid2">
+<div><div class="muted">Total invoices</div><div class="amount" id="dashCount">0</div></div>
+<div><div class="muted">Outstanding balance</div><div class="amount" id="dashBalance">Rs. 0.00</div></div>
+<div><div class="muted">Customers</div><div class="amount" id="dashCustomers">0</div></div>
+<div><div class="muted">Saved items</div><div class="amount" id="dashItems">0</div></div>
+</div>
+</div>
+<div class="card">
+<h2>Quick Actions</h2>
+<button class="primary" style="width:100%" onclick="showTab('invoices');newInvoice()">+ Create New Invoice</button>
+<div class="row" style="margin-top:9px">
+<button class="secondary" onclick="showTab('customers')">Customers</button>
+<button class="secondary" onclick="showTab('items')">Items</button>
+</div>
+</div>
+<div class="card">
+<h2>Data Backup</h2>
+<p class="muted">Export your customers, items and invoices to a backup file. Keep a copy somewhere safe.</p>
+<div class="row">
+<button class="secondary" onclick="backupData()">Export Backup</button>
+<button class="secondary" onclick="document.getElementById('restoreFile').click()">Restore Backup</button>
+</div>
+<input type="file" id="restoreFile" accept=".json,application/json" class="hidden" onchange="restoreData(event)">
+</div>
+</section>
 
-  <label>Customer Address</label>
-  <textarea id="address" placeholder="Customer address"></textarea>
+<section id="customers" class="hidden">
+<div class="card">
+<h2 id="customerHeading">Add Customer</h2>
+<input type="hidden" id="customerId">
+<label>Customer Name *</label>
+<input id="cName" placeholder="Customer or company name">
+<label>Phone Number</label>
+<input id="cPhone" type="tel" placeholder="07XXXXXXXX">
+<label>Email</label>
+<input id="cEmail" type="email" placeholder="customer@email.com">
+<label>Address</label>
+<textarea id="cAddress" placeholder="Customer address"></textarea>
+<button class="primary" style="width:100%;margin-top:12px" onclick="saveCustomer()">Save Customer</button>
+<button class="secondary hidden" id="cancelCustomer" style="width:100%;margin-top:7px" onclick="resetCustomer()">Cancel Edit</button>
+</div>
+<div class="card">
+<h2>Saved Customers</h2>
+<input class="search" id="customerSearch" placeholder="Search customers..." oninput="renderCustomers()">
+<div id="customerList"></div>
+</div>
+</section>
 
-  <label>Invoice Number</label>
-  <input id="number" placeholder="EDL-00001">
+<section id="items" class="hidden">
+<div class="card">
+<h2 id="itemHeading">Add Item / Service</h2>
+<input type="hidden" id="itemId">
+<label>Item Name *</label>
+<input id="iName" placeholder="Product or service">
+<label>Description</label>
+<textarea id="iDescription" placeholder="Description"></textarea>
+<label>Unit Price (LKR) *</label>
+<input id="iPrice" type="number" min="0" step="0.01" placeholder="0.00">
+<button class="primary" style="width:100%;margin-top:12px" onclick="saveItem()">Save Item</button>
+<button class="secondary hidden" id="cancelItem" style="width:100%;margin-top:7px" onclick="resetItem()">Cancel Edit</button>
+</div>
+<div class="card">
+<h2>Saved Items</h2>
+<input class="search" id="itemSearch" placeholder="Search items..." oninput="renderItems()">
+<div id="itemList"></div>
+</div>
+</section>
 
-  <label>Description</label>
-  <input id="description" placeholder="Service or product">
+<section id="invoices" class="hidden">
+<div class="card" id="invoiceForm">
+<h2 id="invoiceHeading">Create Invoice</h2>
+<label>Invoice Number</label>
+<input id="invNumber" readonly>
+<label>Invoice Date</label>
+<input id="invDate" type="date">
+<label>Select Customer *</label>
+<select id="invCustomer" onchange="customerSelected()"><option value="">Select a customer</option></select>
+<div id="customerPreview" class="muted"></div>
+<label>Invoice Items</label>
+<div id="invoiceLines"></div>
+<button class="secondary" style="width:100%;margin-top:10px" onclick="addInvoiceLine()">+ Add Item</button>
+<div class="totalbox">
+<div class="totalrow"><span>Subtotal</span><b id="subtotal">Rs. 0.00</b></div>
+<div class="totalrow">
+<span>Advance Payment</span>
+<span style="width:130px"><input id="advance" type="number" min="0" step="0.01" value="0" oninput="calculateInvoice()"></span>
+</div>
+<div class="totalrow grand"><span>Balance Due</span><span id="balance">Rs. 0.00</span></div>
+<div class="totalrow"><span>Payment Status</span><b id="paymentStatus">Unpaid</b></div>
+</div>
+<label>Notes</label>
+<textarea id="invNotes" placeholder="Additional notes or payment instructions"></textarea>
+<button class="primary" style="width:100%;margin-top:14px" onclick="saveInvoice()">Save Invoice</button>
+<button class="secondary" style="width:100%;margin-top:8px" onclick="resetInvoice()">Clear Form</button>
+</div>
 
-  <label>Amount (LKR)</label>
-  <input id="amount" type="number" placeholder="0.00">
+<div class="card">
+<h2>Invoice History</h2>
+<input id="invoiceSearch" class="search" placeholder="Search invoice or customer..." oninput="renderInvoices()">
+<div id="invoiceList"></div>
+</div>
+</section>
 
-  <button class="primary" onclick="saveInvoice()">
-   Save Invoice
-  </button>
- </section>
-
- <section class="card">
-  <h2>Saved Invoices</h2>
-  <div id="invoices">No invoices yet.</div>
- </section>
+<footer>EasyDocs Lanka · Version 2.0</footer>
 </main>
 
 <script>
-let invoices=JSON.parse(
- localStorage.getItem("edl_invoices")||"[]"
-);
+const DB="edl_v2_data";
+let db={customers:[],items:[],invoices:[]};
 
-function render(){
- document.getElementById("count").textContent=invoices.length;
- document.getElementById("invoices").innerHTML=
- invoices.length?invoices.map(x=>
- `<div style="padding:12px 0;border-bottom:1px solid #eee">
- <b>${escapeText(x.number)}</b><br>
- ${escapeText(x.customer)}<br>
- Rs. ${Number(x.amount).toLocaleString("en-LK")}
- </div>`).join(""):"No invoices yet.";
+function load(){
+try{
+const saved=JSON.parse(localStorage.getItem(DB)||"null");
+if(saved && Array.isArray(saved.customers)) db=saved;
+}catch(e){alert("Stored data could not be read.");}
+}
+function persist(){
+try{localStorage.setItem(DB,JSON.stringify(db));}
+catch(e){alert("Storage is full. Please export a backup.");}
+renderAll();
+}
+function id(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
+function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function money(v){return "Rs. "+Number(v||0).toLocaleString("en-LK",{minimumFractionDigits:2,maximumFractionDigits:2});}
+function showTab(tab){
+document.querySelectorAll("main>section").forEach(s=>s.classList.add("hidden"));
+document.getElementById(tab).classList.remove("hidden");
+document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));
+renderAll();
+}
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+
+function saveCustomer(){
+const name=document.getElementById("cName").value.trim();
+if(!name)return alert("Enter customer name.");
+const cid=document.getElementById("customerId").value;
+const data={id:cid||id(),name,phone:cPhone.value.trim(),email:cEmail.value.trim(),address:cAddress.value.trim()};
+if(cid){db.customers=db.customers.map(x=>x.id===cid?data:x);}
+else db.customers.push(data);
+resetCustomer();persist();
+}
+function editCustomer(cid){
+const x=db.customers.find(x=>x.id===cid);if(!x)return;
+customerId.value=x.id;cName.value=x.name;cPhone.value=x.phone;cEmail.value=x.email;cAddress.value=x.address;
+customerHeading.textContent="Edit Customer";cancelCustomer.classList.remove("hidden");
+showTab("customers");customerId.value=x.id;cName.value=x.name;cPhone.value=x.phone;cEmail.value=x.email;cAddress.value=x.address;
+}
+function resetCustomer(){
+customerId.value="";cName.value="";cPhone.value="";cEmail.value="";cAddress.value="";
+customerHeading.textContent="Add Customer";cancelCustomer.classList.add("hidden");
+}
+function deleteCustomer(cid){
+if(!confirm("Delete this customer? Old invoices will remain unchanged."))return;
+db.customers=db.customers.filter(x=>x.id!==cid);persist();
+}
+function renderCustomers(){
+const q=customerSearch.value.toLowerCase();
+const arr=db.customers.filter(x=>(x.name+" "+x.phone+" "+x.email).toLowerCase().includes(q));
+customerList.innerHTML=arr.length?arr.map(x=>`
+<div class="item"><b>${esc(x.name)}</b><div class="muted">${esc(x.phone)} · ${esc(x.email)}<br>${esc(x.address)}</div>
+<div class="actions"><button class="secondary smallbtn" onclick="editCustomer('${x.id}')">Edit</button><button class="danger smallbtn" onclick="deleteCustomer('${x.id}')">Delete</button></div></div>`).join(""):"<p class='muted'>No customers found.</p>";
 }
 
-function escapeText(s){
- return String(s).replace(/[&<>"']/g,c=>({
- "&":"&amp;","<":"&lt;",">":"&gt;",
- '"':"&quot;","'":"&#39;"
- })[c]);
+function saveItem(){
+const name=iName.value.trim(),price=Number(iPrice.value);
+if(!name||iPrice.value===""||!Number.isFinite(price)||price<0)return alert("Enter item name and a valid price.");
+const iid=itemId.value;
+const data={id:iid||id(),name,description:iDescription.value.trim(),price};
+if(iid)db.items=db.items.map(x=>x.id===iid?data:x);else db.items.push(data);
+resetItem();persist();
+}
+function editItem(iid){
+const x=db.items.find(x=>x.id===iid);if(!x)return;
+itemId.value=x.id;iName.value=x.name;iDescription.value=x.description;iPrice.value=x.price;
+itemHeading.textContent="Edit Item";cancelItem.classList.remove("hidden");showTab("items");
+itemId.value=x.id;iName.value=x.name;iDescription.value=x.description;iPrice.value=x.price;
+}
+function resetItem(){
+itemId.value="";iName.value="";iDescription.value="";iPrice.value="";
+itemHeading.textContent="Add Item / Service";cancelItem.classList.add("hidden");
+}
+function deleteItem(iid){
+if(!confirm("Delete this item? Old invoices will remain unchanged."))return;
+db.items=db.items.filter(x=>x.id!==iid);persist();
+}
+function renderItems(){
+const q=itemSearch.value.toLowerCase();
+const arr=db.items.filter(x=>(x.name+" "+x.description).toLowerCase().includes(q));
+itemList.innerHTML=arr.length?arr.map(x=>`
+<div class="item"><b>${esc(x.name)}</b><div class="muted">${esc(x.description)}</div><div class="amount">${money(x.price)}</div>
+<div class="actions"><button class="secondary smallbtn" onclick="editItem('${x.id}')">Edit</button><button class="danger smallbtn" onclick="deleteItem('${x.id}')">Delete</button></div></div>`).join(""):"<p class='muted'>No items found.</p>";
 }
 
+function nextNumber(){return "EDL-"+String(db.invoices.length+1).padStart(5,"0");}
+let lines=[];
+function newInvoice(){
+resetInvoice();
+invNumber.value=nextNumber();invDate.value=new Date().toISOString().slice(0,10);
+addInvoiceLine();
+showTab("invoices");
+}
+function resetInvoice(){
+lines=[];invCustomer.value="";invDate.value=new Date().toISOString().slice(0,10);
+invNotes.value="";advance.value=0;invNumber.value=nextNumber();
+customerPreview.textContent="";invoiceLines.innerHTML="";
+calculateInvoice();
+}
+function customerSelected(){
+const c=db.customers.find(x=>x.id===invCustomer.value);
+customerPreview.textContent=c?[c.phone,c.email,c.address].filter(Boolean).join(" · "):"";
+}
+function addInvoiceLine(itemId="",qty=1){
+lines.push({itemId,qty});renderLines();
+}
+function renderLines(){
+invoiceLines.innerHTML=lines.map((l,n)=>`
+<div class="item">
+<label>Item ${n+1}</label>
+<select onchange="changeLineItem(${n},this.value)">
+<option value="">Choose saved item</option>
+${db.items.map(x=>`<option value="${x.id}" ${x.id===l.itemId?"selected":""}>${esc(x.name)} - ${money(x.price)}</option>`).join("")}
+</select>
+<div class="row">
+<div><label>Quantity</label><input type="number" min="0.01" step="0.01" value="${l.qty}" onchange="changeLineQty(${n},this.value)"></div>
+<div><label>Line Total</label><div class="amount" id="lineTotal${n}">${money((db.items.find(x=>x.id===l.itemId)?.price||0)*l.qty)}</div></div>
+</div>
+<button class="danger smallbtn" style="margin-top:8px" onclick="removeLine(${n})">Remove Item</button>
+</div>`).join("");
+calculateInvoice();
+}
+function changeLineItem(n,v){lines[n].itemId=v;renderLines();}
+function changeLineQty(n,v){lines[n].qty=Math.max(0,Number(v)||0);renderLines();}
+function removeLine(n){lines.splice(n,1);renderLines();}
+function getSubtotal(){return lines.reduce((sum,l)=>sum+(db.items.find(x=>x.id===l.itemId)?.price||0)*l.qty,0);}
+function calculateInvoice(){
+const total=getSubtotal(),adv=Math.max(0,Number(advance.value)||0),balance=Math.max(0,total-adv);
+subtotal.textContent=money(total);document.getElementById("balance").textContent=money(balance);
+const status=adv>=total&&total>0?"Paid":adv>0?"Partially Paid":"Unpaid";
+paymentStatus.textContent=status;
+}
 function saveInvoice(){
- const customer=document.getElementById("customer").value.trim();
- const number=document.getElementById("number").value.trim();
- const amount=document.getElementById("amount").value;
-
- if(!customer||!number||!amount||Number(amount)<=0){
- alert("Please complete customer, invoice number and amount.");
- return;
- }
-
- invoices.push({
- customer,
- number,
- amount:Number(amount),
- address:document.getElementById("address").value,
- description:document.getElementById("description").value
- });
-
- localStorage.setItem("edl_invoices",JSON.stringify(invoices));
- render();
- alert("Invoice saved successfully!");
-
- document.getElementById("customer").value="";
- document.getElementById("address").value="";
- document.getElementById("number").value="";
- document.getElementById("description").value="";
- document.getElementById("amount").value="";
+const c=db.customers.find(x=>x.id===invCustomer.value);
+if(!c)return alert("Please select a saved customer.");
+const selected=lines.filter(l=>l.itemId&&l.qty>0);
+if(!selected.length)return alert("Please add at least one item.");
+const total=selected.reduce((s,l)=>s+db.items.find(x=>x.id===l.itemId).price*l.qty,0);
+const adv=Number(advance.value)||0;
+if(adv<0||adv>total)return alert("Advance payment cannot exceed the invoice total.");
+const snapshotItems=selected.map(l=>{
+const x=db.items.find(x=>x.id===l.itemId);
+return {name:x.name,description:x.description,price:x.price,qty:l.qty,lineTotal:x.price*l.qty};
+});
+const invoice={
+id:id(),number:invNumber.value,date:invDate.value,
+customer:{name:c.name,phone:c.phone,email:c.email,address:c.address},
+items:snapshotItems,total,advance:adv,balance:total-adv,
+status:adv>=total?"Paid":adv>0?"Partially Paid":"Unpaid",
+notes:invNotes.value.trim()
+};
+db.invoices.unshift(invoice);persist();
+alert("Invoice saved successfully!");
+resetInvoice();renderInvoices();
 }
-render();
+function renderInvoices(){
+const q=invoiceSearch.value.toLowerCase();
+const arr=db.invoices.filter(x=>(x.number+" "+x.customer.name).toLowerCase().includes(q));
+invoiceList.innerHTML=arr.length?arr.map(x=>`
+<div class="item">
+<b>${esc(x.number)}</b> <span class="status ${x.status==="Paid"?"paid":x.status==="Partially Paid"?"partial":"unpaid"}">${x.status}</span>
+<div class="muted">${esc(x.customer.name)} · ${esc(x.date)}</div>
+<div class="amount">${money(x.total)}</div>
+<div class="muted">Advance: ${money(x.advance)} · Balance: ${money(x.balance)}</div>
+<div class="actions"><button class="primary smallbtn" onclick="downloadPDF('${x.id}')">Download PDF</button><button class="secondary smallbtn" onclick="viewInvoice('${x.id}')">View</button></div>
+</div>`).join(""):"<p class='muted'>No invoices found.</p>";
+}
+function viewInvoice(iid){
+const x=db.invoices.find(x=>x.id===iid);if(!x)return;
+alert(x.number+"\n"+x.customer.name+"\nTotal: "+money(x.total)+"\nAdvance: "+money(x.advance)+"\nBalance: "+money(x.balance)+"\nStatus: "+x.status);
+}
+function downloadPDF(iid){
+const x=db.invoices.find(x=>x.id===iid);if(!x)return;
+if(!window.jspdf){return alert("PDF library could not load. Please connect to the internet and try again.");}
+const {jsPDF}=window.jspdf;
+const doc=new jsPDF();
+const pageW=210;
+doc.setFillColor(16,43,80);doc.rect(0,0,pageW,43,"F");
+doc.setTextColor(255,255,255);
+doc.setFontSize(22);doc.setFont("helvetica","bold");doc.text("EASYDOCS LANKA",15,19);
+doc.setFontSize(10);doc.setFont("helvetica","normal");doc.text("INVOICE",15,29);
+doc.text("Invoice: "+x.number,145,19);
+doc.text("Date: "+x.date,145,27);
+doc.setTextColor(30,45,65);
+doc.setFontSize(12);doc.setFont("helvetica","bold");doc.text("BILL TO",15,58);
+doc.setFont("helvetica","normal");doc.setFontSize(10);
+let y=65;
+[x.customer.name,x.customer.address,x.customer.phone,x.customer.email].filter(Boolean).forEach(v=>{doc.text(String(v),15,y);y+=6;});
+y=Math.max(y+9,100);
+doc.setFont("helvetica","bold");doc.text("ITEM / DESCRIPTION",15,y);
+doc.text("QTY",128,y);doc.text("UNIT PRICE",145,y);doc.text("TOTAL",181,y);
+y+=4;doc.setDrawColor(190,200,215);doc.line(15,y,195,y);y+=8;
+doc.setFont("helvetica","normal");
+x.items.forEach(item=>{
+if(y>260){doc.addPage();y=20;}
+doc.text(doc.splitTextToSize(item.name+(item.description?" - "+item.description:""),100),15,y);
+doc.text(String(item.qty),128,y);
+doc.text(Number(item.price).toLocaleString("en-LK",{minimumFractionDigits:2}),145,y);
+doc.text(Number(item.lineTotal).toLocaleString("en-LK",{minimumFractionDigits:2}),195,y,{align:"right"});
+y+=10;
+});
+y+=10;
+if(y>245){doc.addPage();y=25;}
+doc.setDrawColor(190,200,215);doc.line(115,y,195,y);y+=9;
+doc.setFont("helvetica","normal");
+doc.text("Subtotal",130,y);doc.text(money(x.total),195,y,{align:"right"});y+=8;
+doc.text("Advance Payment",130,y);doc.text(money(x.advance),195,y,{align:"right"});y+=9;
+doc.setFont("helvetica","bold");doc.setFontSize(13);
+doc.text("BALANCE DUE",130,y);doc.text(money(x.balance),195,y,{align:"right"});y+=11;
+doc.setFontSize(10);
+doc.text("Payment Status: "+x.status,130,y);y+=12;
+if(x.notes){doc.setFont("helvetica","normal");doc.text("Notes: "+x.notes,15,y,{maxWidth:175});}
+doc.setTextColor(100,110,125);doc.setFontSize(9);
+doc.text("Thank you for your business!",105,285,{align:"center"});
+doc.save(x.number+".pdf");
+}
+function backupData(){
+const blob=new Blob([JSON.stringify(db,null,2)],{type:"application/json"});
+const a=document.createElement("a");const url=URL.createObjectURL(blob);
+a.href=url;a.download="EasyDocs-Lanka-Backup.json";a.click();URL.revokeObjectURL(url);
+}
+function restoreData(event){
+const file=event.target.files[0];if(!file)return;
+const reader=new FileReader();
+reader.onload=()=>{
+try{
+const data=JSON.parse(reader.result);
+if(!Array.isArray(data.customers)||!Array.isArray(data.items)||!Array.isArray(data.invoices))throw Error();
+if(!confirm("Restore backup? This replaces current saved data."))return;
+db=data;persist();alert("Backup restored.");
+}catch(e){alert("Invalid backup file.");}
+event.target.value="";
+};
+reader.readAsText(file);
+}
+function renderAll(){
+renderCustomers();renderItems();renderInvoices();
+invCustomer.innerHTML='<option value="">Select a customer</option>'+db.customers.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join("");
+dashCount.textContent=db.invoices.length;
+dashCustomers.textContent=db.customers.length;
+dashItems.textContent=db.items.length;
+dashBalance.textContent=money(db.invoices.reduce((s,x)=>s+x.balance,0));
+}
+load();renderAll();resetInvoice();
 </script>
 </body>
 </html>
