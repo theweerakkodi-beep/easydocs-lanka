@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#102b50">
+<title>EasyDocs Lanka</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ font-family:-apple-system,BlinkMacSystemFont,sans-serif;
+ background:#f3f6fb;color:#17243a;
+}
+header{
+ background:#102b50;color:white;
+ padding:25px 20px;border-radius:0 0 22px 22px;
+}
+header h1{margin:0;font-size:25px}
+header p{opacity:.8;margin-bottom:0}
+main{padding:20px;max-width:600px;margin:auto}
+.card{
+ background:white;padding:20px;border-radius:18px;
+ margin-bottom:16px;
+ box-shadow:0 3px 15px #102b5010;
+}
+h2{font-size:19px;margin-top:0}
+input,textarea{
+ width:100%;padding:13px;margin:7px 0 15px;
+ border:1px solid #dce2eb;border-radius:10px;
+ font-size:16px;background:white;
+}
+button{
+ border:0;border-radius:11px;padding:14px;
+ font-size:16px;font-weight:600;cursor:pointer;
+}
+.primary{background:#1457a5;color:white;width:100%}
+.secondary{background:#eaf1fa;color:#17477f;width:100%}
+.stat{font-size:28px;font-weight:bold;color:#1457a5}
+small{color:#65748b}
+</style>
+</head>
+<body>
+<header>
+ <h1>EasyDocs Lanka</h1>
+ <p>Smart Invoicing Made Simple</p>
+</header>
+<main>
+ <section class="card">
+  <small>WELCOME</small>
+  <h2>Invoice Dashboard</h2>
+  <p>Total Saved Invoices</p>
+  <div class="stat" id="count">0</div>
+ </section>
+
+ <section class="card">
+  <h2>Create New Invoice</h2>
+  <label>Customer Name</label>
+  <input id="customer" placeholder="Customer name">
+
+  <label>Customer Address</label>
+  <textarea id="address" placeholder="Customer address"></textarea>
+
+  <label>Invoice Number</label>
+  <input id="number" placeholder="EDL-00001">
+
+  <label>Description</label>
+  <input id="description" placeholder="Service or product">
+
+  <label>Amount (LKR)</label>
+  <input id="amount" type="number" placeholder="0.00">
+
+  <button class="primary" onclick="saveInvoice()">
+   Save Invoice
+  </button>
+ </section>
+
+ <section class="card">
+  <h2>Saved Invoices</h2>
+  <div id="invoices">No invoices yet.</div>
+ </section>
+</main>
+
+<script>
+let invoices=JSON.parse(
+ localStorage.getItem("edl_invoices")||"[]"
+);
+
+function render(){
+ document.getElementById("count").textContent=invoices.length;
+ document.getElementById("invoices").innerHTML=
+ invoices.length?invoices.map(x=>
+ `<div style="padding:12px 0;border-bottom:1px solid #eee">
+ <b>${escapeText(x.number)}</b><br>
+ ${escapeText(x.customer)}<br>
+ Rs. ${Number(x.amount).toLocaleString("en-LK")}
+ </div>`).join(""):"No invoices yet.";
+}
+
+function escapeText(s){
+ return String(s).replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",
+ '"':"&quot;","'":"&#39;"
+ })[c]);
+}
+
+function saveInvoice(){
+ const customer=document.getElementById("customer").value.trim();
+ const number=document.getElementById("number").value.trim();
+ const amount=document.getElementById("amount").value;
+
+ if(!customer||!number||!amount||Number(amount)<=0){
+ alert("Please complete customer, invoice number and amount.");
+ return;
+ }
+
+ invoices.push({
+ customer,
+ number,
+ amount:Number(amount),
+ address:document.getElementById("address").value,
+ description:document.getElementById("description").value
+ });
+
+ localStorage.setItem("edl_invoices",JSON.stringify(invoices));
+ render();
+ alert("Invoice saved successfully!");
+
+ document.getElementById("customer").value="";
+ document.getElementById("address").value="";
+ document.getElementById("number").value="";
+ document.getElementById("description").value="";
+ document.getElementById("amount").value="";
+}
+render();
+</script>
+</body>
+</html>
