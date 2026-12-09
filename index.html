@@ -8,7 +8,7 @@
 <title>EasyDocs Lanka</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.2/jspdf.umd.min.js"></script>
 <style>
-:root{--navy:#102b50;--blue:#1763b0;--bg:#f2f5fa;--muted:#68788e;--red:#c43e48}
+:root{--navy:#102b50;--blue:#1763b0;--bg:#f2f5fa;--muted:#68788e;--green:#16845b;--red:#c43e48}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:#17243a;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
 header{background:var(--navy);color:white;padding:24px 18px}
@@ -31,11 +31,11 @@ textarea{min-height:65px;resize:vertical}
 .row>*{flex:1;min-width:0}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .item{padding:13px 0;border-bottom:1px solid #edf0f4}
-.item:last-child{border:0}
 .item-search-results{border:1px solid #dce3ed;border-radius:9px;margin-top:5px;overflow:hidden;background:#fff}
 .item-search-results button{display:block;width:100%;text-align:left;border-radius:0;background:#f7f9fc;color:#17243a;border-bottom:1px solid #e8edf4;padding:11px 12px}
 .item-search-results button:last-child{border-bottom:0}
 .item-search-results .muted{padding:10px 12px}
+.item:last-child{border:0}
 .muted{color:var(--muted);font-size:12px;overflow-wrap:anywhere}
 .amount{font-weight:750;font-variant-numeric:tabular-nums}
 .actions{display:flex;gap:7px;margin-top:10px}
@@ -51,6 +51,8 @@ textarea{min-height:65px;resize:vertical}
 .hidden{display:none!important}
 .search{margin-bottom:12px}
 footer{text-align:center;color:#8995a6;font-size:11px;padding:15px}
+.preview-contact{display:flex;gap:9px;align-items:flex-start;padding:10px 0;border-bottom:1px solid #eee}
+.preview-contact input{width:19px;margin:2px 0}
 </style>
 </head>
 <body>
@@ -58,7 +60,6 @@ footer{text-align:center;color:#8995a6;font-size:11px;padding:15px}
 <h1>EasyDocs Lanka</h1>
 <p>Smart Invoicing Made Simple</p>
 </header>
-
 <main>
 <nav>
 <button class="active" data-tab="dashboard">Home</button>
@@ -111,7 +112,6 @@ footer{text-align:center;color:#8995a6;font-size:11px;padding:15px}
 <button class="primary" style="width:100%;margin-top:12px" onclick="saveCustomer()">Save Customer</button>
 <button class="secondary hidden" id="cancelCustomer" style="width:100%;margin-top:7px" onclick="resetCustomer()">Cancel Edit</button>
 </div>
-
 <div class="card">
 <h2>Paste Contact Details</h2>
 <p class="muted">Copy contact details from your iPhone and paste them here. Use one detail per line in this order: Name, Phone, Email, Address. Tab-separated details are also supported.</p>
@@ -120,7 +120,6 @@ footer{text-align:center;color:#8995a6;font-size:11px;padding:15px}
 <button class="secondary" style="width:100%;margin-top:8px" onclick="fillCustomerFromPaste()">Fill Customer Form</button>
 <p class="muted" style="margin-bottom:0">Check the details above, then tap Save Customer. No VCF file is needed.</p>
 </div>
-
 <div class="card">
 <h2>Saved Customers</h2>
 <input class="search" id="customerSearch" placeholder="Search customers..." oninput="renderCustomers()">
@@ -165,16 +164,23 @@ footer{text-align:center;color:#8995a6;font-size:11px;padding:15px}
 <input id="invoiceItemSearch" type="search" placeholder="Search items..." oninput="searchInvoiceItems(this.value)" autocomplete="off">
 <div id="invoiceItemSearchResults" class="item-search-results hidden"></div>
 <div id="invoiceLines"></div>
-<button class="secondary" style="width:100%;margin-top:10px" onclick="focusInvoiceSearch()">+ Add Another Item</button>
 
 <div class="totalbox">
 <div class="totalrow"><span>Subtotal</span><b id="subtotal">Rs. 0.00</b></div>
 <div class="totalrow">
 <span>Advance Payment</span>
-<span style="width:130px"><input id="advance" type="number" min="0" step="0.01" value="0" oninput="calculateInvoice()"></span>
+<span style="width:130px">
+<input id="advance" type="number" min="0" step="0.01" value="0" oninput="calculateInvoice()">
+</span>
 </div>
-<div class="totalrow grand"><span>Balance Due</span><span id="balance">Rs. 0.00</span></div>
-<div class="totalrow"><span>Payment Status</span><b id="paymentStatus">Unpaid</b></div>
+<div class="totalrow grand">
+<span>Balance Due</span>
+<span id="balance">Rs. 0.00</span>
+</div>
+<div class="totalrow">
+<span>Payment Status</span>
+<b id="paymentStatus">Unpaid</b>
+</div>
 </div>
 
 <label>Notes</label>
@@ -194,7 +200,6 @@ footer{text-align:center;color:#8995a6;font-size:11px;padding:15px}
 
 <script>
 "use strict";
-
 const DB="edl_v2_data";
 let db={customers:[],items:[],invoices:[]};
 let lines=[];
@@ -203,28 +208,26 @@ const $=id=>document.getElementById(id);
 function id(){
 return Date.now().toString(36)+Math.random().toString(36).slice(2,9);
 }
-
 function esc(v){
 return String(v??"").replace(/[&<>"']/g,c=>({
 "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
 }[c]));
 }
-
 function money(v){
 return "Rs. "+Number(v||0).toLocaleString("en-LK",{
 minimumFractionDigits:2,maximumFractionDigits:2
 });
 }
-
 function load(){
 try{
 const saved=JSON.parse(localStorage.getItem(DB)||"null");
-if(saved&&Array.isArray(saved.customers)&&Array.isArray(saved.items)&&Array.isArray(saved.invoices))db=saved;
+if(saved&&Array.isArray(saved.customers)&&Array.isArray(saved.items)&&Array.isArray(saved.invoices)){
+db=saved;
+}
 }catch(e){
 alert("Saved data could not be read. Please check your backup.");
 }
 }
-
 function persist(){
 try{
 localStorage.setItem(DB,JSON.stringify(db));
@@ -233,33 +236,29 @@ renderAll();
 alert("Storage error. Please export a backup.");
 }
 }
-
 function showTab(tab){
 document.querySelectorAll("main>section").forEach(s=>s.classList.add("hidden"));
 $(tab).classList.remove("hidden");
-document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));
+document.querySelectorAll("nav button").forEach(b=>{
+b.classList.toggle("active",b.dataset.tab===tab);
+});
 renderAll();
 }
-
-document.querySelectorAll("nav button").forEach(b=>b.addEventListener("click",()=>showTab(b.dataset.tab)));
+document.querySelectorAll("nav button").forEach(b=>{
+b.addEventListener("click",()=>showTab(b.dataset.tab));
+});
 
 // CUSTOMER MANAGEMENT
-function normalizePhone(phone){
-return String(phone||"").replace(/\D/g,"");
-}
-
 function saveCustomer(){
 const name=$("cName").value.trim();
 if(!name)return alert("Enter customer name.");
 const cid=$("customerId").value;
 const phone=$("cPhone").value.trim();
 const normalized=normalizePhone(phone);
-
 if(normalized){
 const duplicate=db.customers.some(x=>x.id!==cid&&normalizePhone(x.phone)===normalized);
 if(duplicate)return alert("This phone number is already saved for another customer.");
 }
-
 const data={
 id:cid||id(),
 name,
@@ -267,14 +266,11 @@ phone,
 email:$("cEmail").value.trim(),
 address:$("cAddress").value.trim()
 };
-
 if(cid)db.customers=db.customers.map(x=>x.id===cid?data:x);
 else db.customers.push(data);
-
 resetCustomer();
 persist();
 }
-
 function editCustomer(cid){
 const x=db.customers.find(x=>x.id===cid);
 if(!x)return;
@@ -287,7 +283,6 @@ $("cAddress").value=x.address;
 $("customerHeading").textContent="Edit Customer";
 $("cancelCustomer").classList.remove("hidden");
 }
-
 function resetCustomer(){
 $("customerId").value="";
 $("cName").value="";
@@ -297,17 +292,14 @@ $("cAddress").value="";
 $("customerHeading").textContent="Add Customer";
 $("cancelCustomer").classList.add("hidden");
 }
-
 function deleteCustomer(cid){
 if(!confirm("Delete this customer? Old invoices will remain unchanged."))return;
 db.customers=db.customers.filter(x=>x.id!==cid);
 persist();
 }
-
 function renderCustomers(){
 const q=$("customerSearch").value.toLowerCase();
 const arr=db.customers.filter(x=>(x.name+" "+x.phone+" "+x.email+" "+x.address).toLowerCase().includes(q));
-
 $("customerList").innerHTML=arr.length?arr.map(x=>`
 <div class="item">
 <b>${esc(x.name)}</b>
@@ -323,18 +315,21 @@ $("customerList").innerHTML=arr.length?arr.map(x=>`
 function saveItem(){
 const name=$("iName").value.trim();
 const price=Number($("iPrice").value);
-if(!name||$("iPrice").value===""||!Number.isFinite(price)||price<0)return alert("Enter item name and a valid price.");
-
+if(!name||$("iPrice").value===""||!Number.isFinite(price)||price<0){
+return alert("Enter item name and a valid price.");
+}
 const iid=$("itemId").value;
-const data={id:iid||id(),name,description:$("iDescription").value.trim(),price};
-
+const data={
+id:iid||id(),
+name,
+description:$("iDescription").value.trim(),
+price
+};
 if(iid)db.items=db.items.map(x=>x.id===iid?data:x);
 else db.items.push(data);
-
 resetItem();
 persist();
 }
-
 function editItem(iid){
 const x=db.items.find(x=>x.id===iid);
 if(!x)return;
@@ -346,7 +341,6 @@ $("iPrice").value=x.price;
 $("itemHeading").textContent="Edit Item";
 $("cancelItem").classList.remove("hidden");
 }
-
 function resetItem(){
 $("itemId").value="";
 $("iName").value="";
@@ -355,17 +349,14 @@ $("iPrice").value="";
 $("itemHeading").textContent="Add Item / Service";
 $("cancelItem").classList.add("hidden");
 }
-
 function deleteItem(iid){
 if(!confirm("Delete this item? Old invoices will remain unchanged."))return;
 db.items=db.items.filter(x=>x.id!==iid);
 persist();
 }
-
 function renderItems(){
 const q=$("itemSearch").value.toLowerCase();
 const arr=db.items.filter(x=>(x.name+" "+x.description).toLowerCase().includes(q));
-
 $("itemList").innerHTML=arr.length?arr.map(x=>`
 <div class="item">
 <b>${esc(x.name)}</b>
@@ -378,31 +369,34 @@ $("itemList").innerHTML=arr.length?arr.map(x=>`
 </div>`).join(""):"<p class='muted'>No items found.</p>";
 }
 
-// COPY / PASTE CONTACT
+// PHONE NORMALIZATION AND COPY / PASTE CONTACT
+function normalizePhone(phone){
+return String(phone||"").replace(/\D/g,"");
+}
 function fillCustomerFromPaste(){
 const raw=$("contactPaste").value.trim();
 if(!raw)return alert("Paste contact details first.");
-
 let parts;
-if(raw.includes("\t"))parts=raw.split("\t").map(x=>x.trim()).filter(Boolean);
-else{
+if(raw.includes("\t")){
+parts=raw.split("\t").map(x=>x.trim()).filter(Boolean);
+}else{
 parts=raw.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
-if(parts.length===1&&parts[0].includes(","))parts=parts[0].split(",").map(x=>x.trim()).filter(Boolean);
+if(parts.length===1&&parts[0].includes(",")){
+parts=parts[0].split(",").map(x=>x.trim()).filter(Boolean);
 }
-
+}
 let name="",phone="",email="",address="";
 const emailIndex=parts.findIndex(x=>/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i.test(x));
 const phoneIndex=parts.findIndex(x=>/^[+\d(][+\d\s().-]{5,}$/.test(x));
-
-if(parts.length===1)name=parts[0];
-else{
+if(parts.length===1){
+name=parts[0];
+}else{
 name=parts[0]||"";
 if(phoneIndex>=0)phone=parts[phoneIndex];
 if(emailIndex>=0)email=parts[emailIndex];
 const used=new Set([0,phoneIndex,emailIndex].filter(i=>i>=0));
 address=parts.filter((x,i)=>!used.has(i)).join(", ");
 }
-
 $("cName").value=name;
 $("cPhone").value=phone;
 $("cEmail").value=email;
@@ -420,7 +414,6 @@ return match?Number(match[1]):0;
 });
 return "EDL-"+String(Math.max(0,...numbers)+1).padStart(5,"0");
 }
-
 function resetInvoice(){
 lines=[];
 $("invoiceItemSearch").value="";
@@ -435,52 +428,36 @@ $("invNumber").value=nextNumber();
 $("customerPreview").textContent="";
 calculateInvoice();
 }
-
 function newInvoice(){
 resetInvoice();
 showTab("invoices");
 setTimeout(focusInvoiceSearch,100);
 }
-
 function customerSelected(){
 const c=db.customers.find(x=>x.id===$("invCustomer").value);
 $("customerPreview").textContent=c?[c.phone,c.email,c.address].filter(Boolean).join(" · "):"";
 }
-
 function focusInvoiceSearch(){
-$("invoiceItemSearch").focus();
+const input=$("invoiceItemSearch");
+if(input)input.focus();
 }
-
 function renderLines(){
 $("invoiceLines").innerHTML=lines.map((l,n)=>{
 const selected=db.items.find(x=>x.id===l.itemId);
 if(!selected)return "";
-
 const lineTotal=selected.price*l.qty;
 return `
 <div class="item">
 <div class="row" style="align-items:flex-start">
-<div style="flex:2">
-<b>${esc(selected.name)}</b>
-<div class="muted">${money(selected.price)} each</div>
-</div>
-<div style="flex:1;text-align:right">
-<div class="muted">Line Total</div>
-<div class="amount">${money(lineTotal)}</div>
-</div>
+<div style="flex:2"><b>${esc(selected.name)}</b><div class="muted">${money(selected.price)} each</div></div>
+<div style="flex:1;text-align:right"><div class="muted">Line Total</div><div class="amount">${money(lineTotal)}</div></div>
 </div>
 <div class="row">
-<div>
-<label>Quantity</label>
-<input type="number" min="0.01" step="0.01" value="${l.qty}" onchange="changeLineQty(${n},this.value)">
-</div>
-<div style="display:flex;align-items:end">
-<button class="danger smallbtn" style="width:100%" onclick="removeLine(${n})">Remove Item</button>
-</div>
+<div><label>Quantity</label><input type="number" min="0.01" step="0.01" value="${l.qty}" onchange="changeLineQty(${n},this.value)"></div>
+<div style="display:flex;align-items:end"><button class="danger smallbtn" style="width:100%" onclick="removeLine(${n})">Remove Item</button></div>
 </div>
 </div>`;
 }).join("");
-
 calculateInvoice();
 }
 
@@ -488,84 +465,67 @@ calculateInvoice();
 function searchInvoiceItems(query){
 const box=$("invoiceItemSearchResults");
 const q=query.trim().toLowerCase();
-
 if(!q){
 box.innerHTML="";
 box.classList.add("hidden");
 return;
 }
-
 const matches=db.items.filter(x=>(x.name+" "+(x.description||"")).toLowerCase().includes(q)).slice(0,12);
-
 box.innerHTML=matches.length?matches.map(x=>`
 <button type="button" onclick="chooseInvoiceItem('${esc(x.id)}')">
 ${esc(x.name)} <span class="muted">· ${money(x.price)}</span>
 </button>`).join(""):'<div class="muted">No matching items found.</div>';
-
 box.classList.remove("hidden");
 }
-
 function chooseInvoiceItem(itemId){
 const item=db.items.find(x=>x.id===itemId);
 if(!item)return;
-
 lines.push({itemId:item.id,qty:1});
-
 $("invoiceItemSearch").value="";
 $("invoiceItemSearchResults").innerHTML="";
 $("invoiceItemSearchResults").classList.add("hidden");
-
 renderLines();
 focusInvoiceSearch();
 }
-
 function changeLineQty(n,v){
 lines[n].qty=Math.max(0,Number(v)||0);
 renderLines();
 }
-
 function removeLine(n){
 lines.splice(n,1);
 renderLines();
 }
-
 function getSubtotal(){
 return lines.reduce((sum,l)=>{
 const item=db.items.find(x=>x.id===l.itemId);
 return sum+(item?item.price*l.qty:0);
 },0);
 }
-
 function calculateInvoice(){
 const total=getSubtotal();
 const adv=Math.max(0,Number($("advance").value)||0);
 const balance=Math.max(0,total-adv);
-
 $("subtotal").textContent=money(total);
 $("balance").textContent=money(balance);
 $("paymentStatus").textContent=adv>=total&&total>0?"Paid":adv>0?"Partially Paid":"Unpaid";
 }
-
 function saveInvoice(){
 const c=db.customers.find(x=>x.id===$("invCustomer").value);
 if(!c)return alert("Please select a saved customer.");
-
 const selected=lines.filter(l=>l.itemId&&l.qty>0);
 if(!selected.length)return alert("Please add at least one item.");
-
 const total=selected.reduce((sum,l)=>{
 const item=db.items.find(x=>x.id===l.itemId);
 return sum+(item?item.price*l.qty:0);
 },0);
-
 const adv=Number($("advance").value)||0;
-if(!Number.isFinite(adv)||adv<0||adv>total)return alert("Advance payment cannot exceed invoice total.");
-
+if(!Number.isFinite(adv)||adv<0||adv>total){
+return alert("Advance payment cannot exceed invoice total.");
+}
 const snapshotItems=selected.map(l=>{
 const item=db.items.find(x=>x.id===l.itemId);
 return {name:item.name,description:item.description,price:item.price,qty:l.qty,lineTotal:item.price*l.qty};
 });
-
 const invoice={
 id:id(),
 number:$("invNumber").value,
@@ -578,10 +538,8 @@ balance:total-adv,
 status:adv>=total?"Paid":adv>0?"Partially Paid":"Unpaid",
 notes:$("invNotes").value.trim()
 };
-
 db.invoices.unshift(invoice);
 persist();
-
 alert("Invoice saved successfully!");
 resetInvoice();
 renderInvoices();
@@ -591,7 +549,6 @@ renderInvoices();
 function renderInvoices(){
 const q=$("invoiceSearch").value.toLowerCase();
 const arr=db.invoices.filter(x=>(x.number+" "+x.customer.name).toLowerCase().includes(q));
-
 $("invoiceList").innerHTML=arr.length?arr.map(x=>`
 <div class="item">
 <b>${esc(x.number)}</b>
@@ -605,7 +562,6 @@ $("invoiceList").innerHTML=arr.length?arr.map(x=>`
 </div>
 </div>`).join(""):"<p class='muted'>No invoices found.</p>";
 }
-
 function viewInvoice(iid){
 const x=db.invoices.find(x=>x.id===iid);
 if(!x)return;
@@ -617,10 +573,8 @@ function downloadPDF(iid){
 const x=db.invoices.find(x=>x.id===iid);
 if(!x)return;
 if(!window.jspdf)return alert("PDF library could not load. Check your internet connection.");
-
 const {jsPDF}=window.jspdf;
 const doc=new jsPDF();
-
 doc.setFillColor(16,43,80);
 doc.rect(0,0,210,43,"F");
 doc.setTextColor(255,255,255);
@@ -632,21 +586,18 @@ doc.setFont("helvetica","normal");
 doc.text("INVOICE",15,29);
 doc.text("Invoice: "+x.number,145,19);
 doc.text("Date: "+x.date,145,27);
-
 doc.setTextColor(30,45,65);
 doc.setFontSize(12);
 doc.setFont("helvetica","bold");
 doc.text("BILL TO",15,58);
 doc.setFont("helvetica","normal");
 doc.setFontSize(10);
-
 let y=65;
 [x.customer.name,x.customer.address,x.customer.phone,x.customer.email].filter(Boolean).forEach(v=>{
 const parts=doc.splitTextToSize(String(v),175);
 doc.text(parts,15,y);
 y+=parts.length*5+1;
 });
-
 y=Math.max(y+9,100);
 doc.setFont("helvetica","bold");
 doc.text("ITEM / DESCRIPTION",15,y);
@@ -658,17 +609,18 @@ doc.setDrawColor(190,200,215);
 doc.line(15,y,195,y);
 y+=8;
 doc.setFont("helvetica","normal");
-
 x.items.forEach(item=>{
 const desc=doc.splitTextToSize(item.name+(item.description?" - "+item.description:""),100);
-if(y+Math.max(10,desc.length*5)>265){doc.addPage();y=20;}
+if(y+Math.max(10,desc.length*5)>265){
+doc.addPage();
+y=20;
+}
 doc.text(desc,15,y);
 doc.text(String(item.qty),128,y);
 doc.text(Number(item.price).toFixed(2),145,y);
 doc.text(Number(item.lineTotal).toFixed(2),195,y,{align:"right"});
 y+=Math.max(10,desc.length*5);
 });
-
 y+=10;
 if(y>245){doc.addPage();y=25;}
 doc.line(115,y,195,y);
@@ -688,12 +640,10 @@ y+=11;
 doc.setFontSize(10);
 doc.text("Payment Status: "+x.status,130,y);
 y+=12;
-
 if(x.notes){
 doc.setFont("helvetica","normal");
 doc.text(doc.splitTextToSize("Notes: "+x.notes,175),15,y);
 }
-
 doc.setTextColor(100,110,125);
 doc.setFontSize(9);
 doc.text("Thank you for your business!",105,285,{align:"center"});
@@ -710,11 +660,9 @@ a.download="EasyDocs-Lanka-Backup.json";
 a.click();
 setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
-
 function restoreData(event){
 const file=event.target.files[0];
 if(!file)return;
-
 const reader=new FileReader();
 reader.onload=()=>{
 try{
@@ -738,16 +686,13 @@ function renderAll(){
 renderCustomers();
 renderItems();
 renderInvoices();
-
 $("invCustomer").innerHTML='<option value="">Select a customer</option>'+
 db.customers.map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join("");
-
 $("dashCount").textContent=db.invoices.length;
 $("dashCustomers").textContent=db.customers.length;
 $("dashItems").textContent=db.items.length;
 $("dashBalance").textContent=money(db.invoices.reduce((sum,x)=>sum+Number(x.balance||0),0));
 }
-
 load();
 renderAll();
 resetInvoice();
