@@ -1,4 +1,3 @@
- 
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -48,8 +47,6 @@ textarea{min-height:65px;resize:vertical}
 .hidden{display:none!important}
 .search{margin-bottom:12px}
 footer{text-align:center;color:#8995a6;font-size:11px;padding:15px}
-.preview-contact{display:flex;gap:9px;align-items:flex-start;padding:10px 0;border-bottom:1px solid #eee}
-.preview-contact input{width:19px;margin:2px 0}
 </style>
 </head>
 
@@ -67,7 +64,6 @@ footer{text-align:center;color:#8995a6;font-size:11px;padding:15px}
 <button data-tab="items">Items</button>
 </nav>
 
-<!-- DASHBOARD -->
 <section id="dashboard">
 <div class="card">
 <h2>Business Dashboard</h2>
@@ -99,7 +95,6 @@ footer{text-align:center;color:#8995a6;font-size:11px;padding:15px}
 </div>
 </section>
 
-<!-- CUSTOMERS -->
 <section id="customers" class="hidden">
 <div class="card">
 <h2 id="customerHeading">Add Customer</h2>
@@ -121,19 +116,13 @@ footer{text-align:center;color:#8995a6;font-size:11px;padding:15px}
 <button class="secondary hidden" id="cancelCustomer" style="width:100%;margin-top:7px" onclick="resetCustomer()">Cancel Edit</button>
 </div>
 
-<!-- CONTACT IMPORT -->
 <div class="card">
-<h2>Import iPhone Contacts</h2>
-<p class="muted">Select a VCF / vCard file exported from your iPhone Contacts.</p>
-
-<label>Select VCF File</label>
-<input type="file" id="vcfFile" accept=".vcf,text/vcard" onchange="readContacts(event)">
-
-<div id="contactPreview"></div>
-
-<button class="primary" id="importContactsBtn" style="width:100%;margin-top:12px" onclick="importSelectedContacts()" disabled>
-Import Selected Contacts
-</button>
+<h2>Paste Contact Details</h2>
+<p class="muted">Copy contact details from your iPhone and paste them here. Use one detail per line in this order: Name, Phone, Email, Address. Tab-separated details are also supported.</p>
+<label>Paste Contact</label>
+<textarea id="contactPaste" placeholder="Customer Name&#10;0771234567&#10;customer@email.com&#10;Customer address"></textarea>
+<button class="secondary" style="width:100%;margin-top:8px" onclick="fillCustomerFromPaste()">Fill Customer Form</button>
+<p class="muted" style="margin-bottom:0">Check the details above, then tap Save Customer. No VCF file is needed.</p>
 </div>
 
 <div class="card">
@@ -143,7 +132,6 @@ Import Selected Contacts
 </div>
 </section>
 
-<!-- ITEMS -->
 <section id="items" class="hidden">
 <div class="card">
 <h2 id="itemHeading">Add Item / Service</h2>
@@ -169,7 +157,6 @@ Import Selected Contacts
 </div>
 </section>
 
-<!-- INVOICES -->
 <section id="invoices" class="hidden">
 <div class="card">
 <h2>Create Invoice</h2>
@@ -193,19 +180,16 @@ Import Selected Contacts
 
 <div class="totalbox">
 <div class="totalrow"><span>Subtotal</span><b id="subtotal">Rs. 0.00</b></div>
-
 <div class="totalrow">
 <span>Advance Payment</span>
 <span style="width:130px">
 <input id="advance" type="number" min="0" step="0.01" value="0" oninput="calculateInvoice()">
 </span>
 </div>
-
 <div class="totalrow grand">
 <span>Balance Due</span>
 <span id="balance">Rs. 0.00</span>
 </div>
-
 <div class="totalrow">
 <span>Payment Status</span>
 <b id="paymentStatus">Unpaid</b>
@@ -235,7 +219,6 @@ Import Selected Contacts
 const DB="edl_v2_data";
 let db={customers:[],items:[],invoices:[]};
 let lines=[];
-let pendingContacts=[];
 
 const $=id=>document.getElementById(id);
 
@@ -295,11 +278,17 @@ const name=$("cName").value.trim();
 if(!name)return alert("Enter customer name.");
 
 const cid=$("customerId").value;
+const phone=$("cPhone").value.trim();
+const normalized=normalizePhone(phone);
+if(normalized){
+ const duplicate=db.customers.some(x=>x.id!==cid&&normalizePhone(x.phone)===normalized);
+ if(duplicate)return alert("This phone number is already saved for another customer.");
+}
 
 const data={
 id:cid||id(),
 name,
-phone:$("cPhone").value.trim(),
+phone,
 email:$("cEmail").value.trim(),
 address:$("cAddress").value.trim()
 };
@@ -444,184 +433,47 @@ $("itemList").innerHTML=arr.length?arr.map(x=>`
 `).join(""):"<p class='muted'>No items found.</p>";
 }
 
-// IPHONE VCF CONTACT IMPORT
-
-function decodeVCF(s){
-return String(s||"")
-.replace(/\\n/gi,"\n")
-.replace(/\\,/g,",")
-.replace(/\\;/g,";")
-.replace(/\\\\/g,"\\")
-.trim();
-}
-
-function parseVCard(raw){
-const unfolded=raw.replace(/\r?\n[ \t]/g,"");
-const cards=unfolded.split(/END:VCARD/i);
-const results=[];
-
-cards.forEach(card=>{
-const fields={};
-
-card.split(/\r?\n/).forEach(line=>{
-const pos=line.indexOf(":");
-if(pos<0)return;
-
-const left=line.slice(0,pos);
-const value=line.slice(pos+1);
-const key=left.split(";")[0].toUpperCase();
-
-if(!fields[key])fields[key]=[];
-fields[key].push(decodeVCF(value));
-});
-
-let name=(fields.FN||[])[0]||"";
-
-if(!name&&fields.N){
-const parts=fields.N[0].split(";");
-name=[parts[1],parts[0],parts[2],parts[3],parts[4]]
-.filter(Boolean).join(" ").trim();
-}
-
-const phone=(fields.TEL||[])[0]||"";
-const email=(fields.EMAIL||[])[0]||"";
-
-let address="";
-if(fields.ADR){
-const parts=fields.ADR[0].split(";");
-address=parts.filter(Boolean).join(", ");
-}
-
-if(name){
-results.push({name,phone,email,address});
-}
-});
-
-return results;
-}
+// PHONE NORMALIZATION AND COPY / PASTE CONTACT
 
 function normalizePhone(phone){
 return String(phone||"").replace(/\D/g,"");
 }
 
-function readContacts(event){
-const file=event.target.files[0];
-if(!file)return;
+function fillCustomerFromPaste(){
+const raw=$("contactPaste").value.trim();
+if(!raw)return alert("Paste contact details first.");
 
-const reader=new FileReader();
-
-reader.onload=()=>{
-try{
-pendingContacts=parseVCard(reader.result);
-
-if(!pendingContacts.length){
-alert("No contacts found. Please select a valid VCF file.");
-return;
+let parts;
+if(raw.includes("\t")){
+parts=raw.split("\t").map(x=>x.trim()).filter(Boolean);
+}else{
+parts=raw.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+if(parts.length===1 && parts[0].includes(",")){
+parts=parts[0].split(",").map(x=>x.trim()).filter(Boolean);
+}
 }
 
-renderContactPreview();
+let name="",phone="",email="",address="";
+const emailIndex=parts.findIndex(x=>/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i.test(x));
+const phoneIndex=parts.findIndex(x=>/^[+\d(][+\d\s().-]{5,}$/.test(x));
 
-}catch(e){
-alert("Could not read this contact file.");
-}
-};
-
-reader.onerror=()=>alert("Unable to read contact file.");
-reader.readAsText(file);
-}
-
-function renderContactPreview(){
-const existing=new Set(
-db.customers.map(c=>normalizePhone(c.phone)).filter(Boolean)
-);
-
-const seen=new Set(existing);
-
-const contacts=pendingContacts.map((c,index)=>{
-const phone=normalizePhone(c.phone);
-const duplicate=phone&&seen.has(phone);
-
-if(phone)seen.add(phone);
-
-return {...c,index,duplicate};
-});
-
-$("contactPreview").innerHTML=`
-<p class="muted">${contacts.length} contacts found. Select contacts to import.</p>
-
-<div class="row" style="margin-bottom:10px">
-<button class="secondary smallbtn" onclick="selectAllContacts(true)">Select All</button>
-<button class="secondary smallbtn" onclick="selectAllContacts(false)">Deselect All</button>
-</div>
-
-${contacts.map(c=>`
-<div class="preview-contact">
-<input type="checkbox" class="contactChoice" value="${c.index}"
-${c.duplicate?"disabled":""} ${c.duplicate?"":"checked"}>
-<div style="flex:1;min-width:0">
-<b>${esc(c.name)}</b>
-<div class="muted">${esc(c.phone)} · ${esc(c.email)}</div>
-<div class="muted">${esc(c.address)}</div>
-${c.duplicate?'<span style="color:#c43e48;font-size:11px">Duplicate contact - skipped</span>':""}
-</div>
-</div>
-`).join("")}
-`;
-
-$("importContactsBtn").disabled=!contacts.some(c=>!c.duplicate);
+if(parts.length===1){
+name=parts[0];
+}else{
+name=parts[0]||"";
+if(phoneIndex>=0)phone=parts[phoneIndex];
+if(emailIndex>=0)email=parts[emailIndex];
+const used=new Set([0,phoneIndex,emailIndex].filter(i=>i>=0));
+address=parts.filter((x,i)=>!used.has(i)).join(", ");
 }
 
-function selectAllContacts(selected){
-document.querySelectorAll(".contactChoice").forEach(box=>{
-if(!box.disabled)box.checked=selected;
-});
-}
-
-function importSelectedContacts(){
-const selected=[
-...document.querySelectorAll(".contactChoice:checked")
-].map(x=>Number(x.value));
-
-if(!selected.length)return alert("Please select contacts.");
-
-let imported=0,skipped=0;
-
-selected.forEach(index=>{
-const c=pendingContacts[index];
-if(!c)return;
-
-const phone=normalizePhone(c.phone);
-
-const duplicate=db.customers.some(existing=>{
-const p=normalizePhone(existing.phone);
-return phone&&p===phone;
-});
-
-if(duplicate){
-skipped++;
-return;
-}
-
-db.customers.push({
-id:id(),
-name:c.name,
-phone:c.phone,
-email:c.email,
-address:c.address
-});
-
-imported++;
-});
-
-persist();
-
-pendingContacts=[];
-$("vcfFile").value="";
-$("contactPreview").innerHTML="";
-$("importContactsBtn").disabled=true;
-
-alert("Contact import completed!\n\nImported: "+imported+"\nSkipped: "+skipped);
-renderCustomers();
+$("cName").value=name;
+$("cPhone").value=phone;
+$("cEmail").value=email;
+$("cAddress").value=address;
+$("cName").focus();
+$("contactPaste").value="";
+alert("Contact details filled in. Please check them and tap Save Customer.");
 }
 
 // INVOICE MANAGEMENT
