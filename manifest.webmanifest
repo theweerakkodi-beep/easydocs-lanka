@@ -1,0 +1,9 @@
+{
+  "name": "EasyDocs Lanka Invoicing",
+  "short_name": "EasyDocs",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f7f4ed",
+  "theme_color": "#111c2b",
+  "description": "Premium invoicing app for EasyDocs Lanka Pvt Ltd"
+}
