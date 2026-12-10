@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#111c2b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="EasyDocs Lanka">
+<link rel="manifest" href="manifest.webmanifest">
+<title>EasyDocs Lanka | Invoicing</title>
+<style>
+:root{--navy:#111c2b;--navy2:#1b2a3d;--gold:#c6a875;--gold2:#e1c99e;--ivory:#f7f4ed;--paper:#fffefa;--ink:#202938;--muted:#78808b;--line:#e7e1d6;--green:#287a5b;--red:#b34e4e;--shadow:0 14px 40px #101b2a12}
+*{box-sizing:border-box}body{margin:0;background:var(--ivory);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+button,input,textarea{font:inherit}button{cursor:pointer}.top{background:linear-gradient(135deg,var(--navy),#24364c);color:white;padding:calc(18px + env(safe-area-inset-top)) 18px 22px;border-bottom:3px solid var(--gold)}
+.brand{display:flex;justify-content:space-between;align-items:center}.brand h1{font-family:Georgia,serif;font-weight:500;letter-spacing:.2px;font-size:23px;margin:0;color:#f2e7d2}.brand small{display:block;color:#c9b995;font-size:9px;letter-spacing:2px;margin-top:4px}.slogan{font:italic 13px Georgia,serif;color:#d8c49e;margin-top:13px}
+main{max-width:760px;margin:auto;padding:18px}.view{display:none}.view.active{display:block}.section-head{display:flex;align-items:center;justify-content:space-between;margin:5px 0 16px}.section-head h2{font:500 24px Georgia,serif;margin:0;color:var(--navy)}.muted{color:var(--muted);font-size:12px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.stat,.panel,.form-card,.list-card{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:15px;box-shadow:var(--shadow)}.stat span{font-size:11px;color:var(--muted)}.stat strong{display:block;font:500 22px Georgia,serif;color:var(--navy);margin-top:7px}.stat em{font-style:normal;color:var(--gold);font-size:11px}
+.actions{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:15px}.btn{border:0;border-radius:11px;padding:12px 14px;background:var(--navy);color:white;font-weight:600;font-size:13px}.btn.gold{background:var(--gold);color:#172234}.btn.light{background:#f1ece2;color:var(--navy);border:1px solid var(--line)}.btn.danger{background:#f8e9e7;color:var(--red)}.btn.full{width:100%}.btn.small{padding:8px 10px;font-size:12px}
+nav{position:fixed;z-index:10;bottom:0;left:0;right:0;background:#fffefaed;backdrop-filter:blur(18px);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:8px 4px calc(8px + env(safe-area-inset-bottom))}
+nav button{border:0;background:none;color:#7d8490;font-size:10px;display:flex;flex-direction:column;gap:4px;align-items:center;min-width:54px}nav button b{font-size:19px;font-weight:400}nav button.active{color:var(--navy)}nav button.active b{color:var(--gold)}
+.field{margin:12px 0}.field label{display:block;font-size:12px;font-weight:650;margin-bottom:6px;color:#485363}.field input,.field textarea,.search{width:100%;border:1px solid var(--line);background:white;border-radius:10px;padding:12px;color:var(--ink);outline:none}.field input:focus,.field textarea:focus,.search:focus{border-color:var(--gold)}.row{display:flex;gap:10px}.row>*{flex:1;min-width:0}
+.item-row,.record{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.record:last-child,.item-row:last-child{border-bottom:0}.record strong{font-size:14px}.record small{display:block;color:var(--muted);font-size:11px;margin-top:4px}.record .right{text-align:right;white-space:nowrap}.empty{text-align:center;padding:28px 10px;color:var(--muted);font-size:13px}
+.totalbox{background:var(--navy);color:white;border-radius:14px;padding:15px;margin-top:14px}.total-line{display:flex;justify-content:space-between;padding:5px 0;font-size:13px}.total-line.balance{border-top:1px solid #ffffff35;margin-top:7px;padding-top:12px;font-weight:700;color:var(--gold2);font-size:16px}
+.badge{display:inline-block;padding:4px 8px;border-radius:20px;background:#edf3ef;color:var(--green);font-size:10px}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.hidden{display:none!important}
+dialog{border:0;border-radius:18px;padding:0;width:min(92vw,520px);max-height:88vh;box-shadow:0 20px 80px #0005}dialog::backdrop{background:#10182788}.modal{padding:20px;max-height:88vh;overflow:auto}.modal h3{font:500 22px Georgia,serif;margin:0 0 12px}.toast{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:30;background:var(--navy);color:white;padding:11px 16px;border-radius:12px;box-shadow:var(--shadow);font-size:13px;display:none}
+.invoice-paper{background:white;color:#172234;padding:25px;border:1px solid #ddd}.invoice-paper h2{font:500 25px Georgia,serif;color:#172234;margin:0}.invoice-paper .goldline{height:3px;background:var(--gold);margin:14px 0}.invoice-paper table{width:100%;border-collapse:collapse;margin-top:20px;font-size:12px}.invoice-paper th{text-align:left;background:#f4f0e8;padding:9px}.invoice-paper td{padding:9px;border-bottom:1px solid #eee}.invoice-paper .num{text-align:right}.invoice-paper .invtotal{margin-left:auto;width:220px;margin-top:18px}.invoice-paper .invtotal div{display:flex;justify-content:space-between;padding:5px}.invoice-paper .due{font-weight:bold;color:#8d6d37;border-top:1px solid #ddd}
+@media(min-width:650px){.grid{grid-template-columns:repeat(4,1fr)}.actions{grid-template-columns:repeat(4,1fr)}}
+@media print{body{background:white;padding:0}.top,nav,.no-print,main>.view:not(#invoiceView),#invoiceView>.section-head{display:none!important}main{padding:0;max-width:none}#invoiceView{display:block!important}.invoice-paper{border:0;padding:12mm;min-height:260mm}}
+
+#customerResults{margin-top:7px}
+.customer-option{display:block;width:100%;text-align:left;padding:12px;margin:6px 0;background:#fff;border:1px solid var(--line);border-radius:10px;color:var(--ink)}
+.customer-option:active{border-color:var(--gold);background:#fbf7ef}
+.customer-option strong{display:block;font-size:14px}
+.customer-option small{display:block;color:var(--muted);font-size:12px;margin-top:4px}
+</style>
+</head>
+<body>
+<div class="toast" id="toast"></div>
+<header class="top">
+ <div class="brand"><div><h1>EasyDocs Lanka</h1><small>PRIVATE LIMITED</small></div><div style="font-size:28px;color:var(--gold)">✦</div></div>
+ <div class="slogan">Your Trust. Our Commitment.</div>
+</header>
+<main>
+<section class="view active" id="homeView">
+ <div class="section-head"><div><h2>Overview</h2><div class="muted" id="today"></div></div><span class="badge">Business Workspace</span></div>
+ <div class="grid">
+  <div class="stat"><span>Total Invoices</span><strong id="statInvoices">0</strong><em>All records</em></div>
+  <div class="stat"><span>Total Invoiced</span><strong id="statSales">LKR 0.00</strong><em>Before payments</em></div>
+  <div class="stat"><span>Advance Received</span><strong id="statAdvance">LKR 0.00</strong><em>Recorded payments</em></div>
+  <div class="stat"><span>Outstanding</span><strong id="statBalance">LKR 0.00</strong><em>Remaining balance</em></div>
+ </div>
+ <div class="actions">
+  <button class="btn gold" onclick="openInvoiceForm()">＋ New Invoice</button><button class="btn" onclick="showView('customers')">＋ Customer</button>
+  <button class="btn light" onclick="showView('items')">Manage Services</button><button class="btn light" onclick="showView('history')">Invoice History</button>
+ </div>
+ <div class="panel" style="margin-top:16px"><div class="section-head"><h2 style="font-size:19px">Recent Invoices</h2><button class="btn light small" onclick="showView('history')">View all</button></div><div id="recentList"></div></div>
+</section>
+<section class="view" id="customersView">
+ <div class="section-head"><h2>Customers</h2><button class="btn gold" onclick="customerDialog()">＋ Add</button></div>
+ <input class="search" id="customerSearch" placeholder="Search name or phone…" oninput="renderCustomers()">
+ <div class="panel" style="margin-top:12px" id="customerList"></div>
+</section>
+<section class="view" id="itemsView">
+ <div class="section-head"><h2>Services & Items</h2><button class="btn gold" onclick="itemDialog()">＋ Add</button></div>
+ <input class="search" id="itemSearch" placeholder="Search service or item…" oninput="renderItems()">
+ <div class="panel" style="margin-top:12px" id="itemList"></div>
+</section>
+<section class="view" id="createView">
+ <div class="section-head"><h2>New Invoice</h2><span class="muted">LKR · No tax</span></div>
+ <div class="form-card">
+  <div class="field">
+   <label>Customer</label>
+   <input id="invCustomerSearch" placeholder="Search customer name or phone" autocomplete="off" oninput="renderCustomerMatches()">
+   <div id="customerResults"></div>
+   <input type="hidden" id="invCustomerId">
+  </div>
+  <div class="field"><label>Invoice Date</label><input type="date" id="invDate"></div>
+  <div class="field"><label>Invoice Number</label><input id="invNumber" readonly></div>
+  <div class="field"><label>Find service / item (type to search)</label><input id="invoiceItemSearch" class="search" placeholder="Search item — no dropdown" oninput="searchInvoiceItems()"><div id="itemResults"></div></div>
+  <div id="draftItems"></div>
+  <div class="row"><div class="field"><label>Advance Payment (LKR)</label><input id="invAdvance" type="number" min="0" step=".01" value="0" oninput="renderDraftTotals()"></div><div class="field"><label>Notes (optional)</label><input id="invNotes" placeholder="Additional details"></div></div>
+  <div class="totalbox"><div class="total-line"><span>Subtotal</span><strong id="draftSubtotal">LKR 0.00</strong></div><div class="total-line"><span>Advance</span><strong id="draftAdvance">LKR 0.00</strong></div><div class="total-line balance"><span>Balance Due</span><strong id="draftBalance">LKR 0.00</strong></div></div>
+  <button class="btn gold full" style="margin-top:14px" onclick="saveInvoice()">Save Invoice</button>
+ </div>
+</section>
+<section class="view" id="historyView">
+ <div class="section-head"><h2>Invoice History</h2></div><input class="search" id="historySearch" placeholder="Search invoice, customer or phone…" oninput="renderHistory()">
+ <div class="panel" style="margin-top:12px" id="historyList"></div>
+</section>
+<section class="view" id="invoiceView">
+ <div class="section-head no-print"><h2>Invoice</h2><button class="btn light small" onclick="showView('history')">Back</button></div>
+ <div id="invoiceDocument" class="invoice-paper"></div>
+ <div class="actions no-print"><button class="btn gold" onclick="window.print()">Open / Save PDF</button><button class="btn light" onclick="shareInvoice()">Share</button></div>
+</section>
+<section class="view" id="settingsView">
+ <div class="section-head"><h2>Settings & Backup</h2></div>
+ <div class="panel">
+  <h3 style="font:500 19px Georgia,serif;margin:0 0 5px">Business Details</h3>
+  <div class="field"><label>Business Name</label><input value="EasyDocs Lanka Pvt Ltd" readonly></div>
+  <div class="field"><label>Slogan</label><input value="Your Trust. Our Commitment." readonly></div>
+  <div class="field"><label>Currency</label><input value="LKR — Sri Lankan Rupee" readonly></div>
+  <div class="field"><label>Tax</label><input value="Not applicable" readonly></div>
+ </div>
+ <div class="panel" style="margin-top:12px">
+  <h3 style="font:500 19px Georgia,serif;margin:0 0 5px">Backup & Restore</h3><p class="muted">This first build stores records on this device. Export a backup file regularly and keep it somewhere safe.</p>
+  <button class="btn gold full" onclick="backupData()">Download Backup JSON</button>
+  <div class="field"><label>Restore from backup file</label><input type="file" id="restoreFile" accept=".json,application/json"></div>
+  <button class="btn light full" onclick="restoreData()">Restore Backup</button>
+  <p class="muted" style="margin-top:12px">Google Drive sign-in and scheduled daily cloud backup will be added in a later integration phase. They are not active in this starter build.</p>
+ </div>
+ <div class="panel" style="margin-top:12px"><h3 style="font:500 19px Georgia,serif;margin:0 0 5px">Device Data</h3><p class="muted">Records are saved in this browser on this device. Avoid clearing website data until you have a backup.</p><button class="btn danger full" onclick="clearData()">Delete all app data</button></div>
+</section>
+</main>
+<nav>
+ <button class="active" data-view="home" onclick="showView('home')"><b>⌂</b>Home</button>
+ <button data-view="customers" onclick="showView('customers')"><b>♙</b>Customers</button>
+ <button data-view="items" onclick="showView('items')"><b>◇</b>Services</button>
+ <button data-view="create" onclick="openInvoiceForm()"><b>＋</b>Invoice</button>
+ <button data-view="history" onclick="showView('history')"><b>▤</b>History</button>
+ <button data-view="settings" onclick="showView('settings')"><b>⚙</b>Backup</button>
+</nav>
+<dialog id="customerModal"><div class="modal"><h3 id="customerModalTitle">Add Customer</h3><input type="hidden" id="customerEditId"><div class="field"><label>Customer Name *</label><input id="customerName" autocomplete="name"></div><div class="field"><label>Phone Number *</label><input id="customerPhone" type="tel" autocomplete="tel"></div><div class="field"><label>Email (optional)</label><input id="customerEmail" type="email"></div><div class="field"><label>Address (optional)</label><textarea id="customerAddress" rows="2"></textarea></div><button class="btn light full" onclick="pasteContact()">Paste Contact Details</button><div class="actions"><button class="btn gold" onclick="saveCustomer()">Save</button><button class="btn light" onclick="customerModal.close()">Cancel</button></div></div></dialog>
+<dialog id="itemModal"><div class="modal"><h3 id="itemModalTitle">Add Service</h3><input type="hidden" id="itemEditId"><div class="field"><label>Service / Item Name *</label><input id="itemName"></div><div class="field"><label>Unit Price (LKR) *</label><input id="itemPrice" type="number" min="0" step=".01"></div><button class="btn gold full" onclick="saveItem()">Save Service</button><button class="btn light full" style="margin-top:8px" onclick="itemModal.close()">Cancel</button></div></dialog>
+<script>
+const KEY='easydocs_lanka_v1';
+let db=loadDB(), draft=[], currentInvoiceId=null;
+function loadDB(){try{return JSON.parse(localStorage.getItem(KEY))||{customers:[],items:[],invoices:[],nextInvoice:1}}catch(e){return{customers:[],items:[],invoices:[],nextInvoice:1}}}
+function persist(){localStorage.setItem(KEY,JSON.stringify(db));renderAll()}
+function money(n){return 'LKR '+Number(n||0).toLocaleString('en-LK',{minimumFractionDigits:2,maximumFractionDigits:2})}
+function esc(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function toast(s){let t=document.getElementById('toast');t.textContent=s;t.style.display='block';setTimeout(()=>t.style.display='none',2300)}
+function showView(v){document.querySelectorAll('.view').forEach(x=>x.classList.remove('active'));document.getElementById(v+'View').classList.add('active');document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.view===v));if(v==='home')renderHome();if(v==='customers')renderCustomers();if(v==='items')renderItems();if(v==='history')renderHistory();if(v==='settings'){}window.scrollTo(0,0)}
+function renderAll(){renderHome();renderCustomers();renderItems();renderHistory()}
+function renderHome(){let total=db.invoices.reduce((a,x)=>a+x.total,0),adv=db.invoices.reduce((a,x)=>a+x.advance,0),bal=db.invoices.reduce((a,x)=>a+x.balance,0);statInvoices.textContent=db.invoices.length;statSales.textContent=money(total);statAdvance.textContent=money(adv);statBalance.textContent=money(bal);today.textContent=new Date().toLocaleDateString('en-LK',{weekday:'long',year:'numeric',month:'long',day:'numeric'});recentList.innerHTML=db.invoices.slice().reverse().slice(0,4).map(invoiceRow).join('')||'<div class="empty">No invoices yet. Create your first invoice.</div>'}
+function customerDialog(id){let c=db.customers.find(x=>x.id===id);customerEditId.value=c?.id||'';customerModalTitle.textContent=c?'Edit Customer':'Add Customer';customerName.value=c?.name||'';customerPhone.value=c?.phone||'';customerEmail.value=c?.email||'';customerAddress.value=c?.address||'';customerModal.showModal()}
+async function pasteContact(){try{let t=await navigator.clipboard.readText();if(!t){toast('Clipboard is empty');return}let lines=t.split(/\n/).map(x=>x.trim()).filter(Boolean);if(lines.length){customerName.value=lines[0]||customerName.value;let phone=t.match(/(?:\+?\d[\d\s()-]{7,}\d)/);if(phone)customerPhone.value=phone[0].trim();if(lines.length>1&&!phone)customerAddress.value=lines.slice(1).join(', ');toast('Pasted. Please check the details.')}}catch(e){toast('Clipboard access unavailable. Paste into the fields manually.')} }
+function saveCustomer(){let name=customerName.value.trim(),phone=customerPhone.value.trim(),id=customerEditId.value;if(!name||!phone){toast('Name and phone are required');return}let norm=phone.replace(/\D/g,'');let dup=db.customers.find(x=>x.phone.replace(/\D/g,'')===norm&&x.id!==id);if(dup){toast('This phone number is already saved');return}let obj={id:id||crypto.randomUUID(),name,phone,email:customerEmail.value.trim(),address:customerAddress.value.trim()};if(id)db.customers=db.customers.map(x=>x.id===id?obj:x);else db.customers.push(obj);customerModal.close();persist();toast('Customer saved')}
+function renderCustomers(){let q=(customerSearch?.value||'').toLowerCase();customerList.innerHTML=db.customers.filter(c=>(c.name+' '+c.phone).toLowerCase().includes(q)).map(c=>`<div class="record"><div><strong>${esc(c.name)}</strong><small>${esc(c.phone)} ${c.email?' · '+esc(c.email):''}</small></div><div class="right"><button class="btn light small" onclick="customerDialog('${c.id}')">Edit</button></div></div>`).join('')||'<div class="empty">No customers found.</div>'}
+function itemDialog(id){let x=db.items.find(a=>a.id===id);itemEditId.value=x?.id||'';itemModalTitle.textContent=x?'Edit Service':'Add Service';itemName.value=x?.name||'';itemPrice.value=x?.price??'';itemModal.showModal()}
+function saveItem(){let name=itemName.value.trim(),price=Number(itemPrice.value),id=itemEditId.value;if(!name||!Number.isFinite(price)||price<0){toast('Enter a valid name and price');return}let o={id:id||crypto.randomUUID(),name,price};if(id)db.items=db.items.map(x=>x.id===id?o:x);else db.items.push(o);itemModal.close();persist();toast('Service saved')}
+function renderItems(){let q=(itemSearch?.value||'').toLowerCase();itemList.innerHTML=db.items.filter(x=>x.name.toLowerCase().includes(q)).map(x=>`<div class="record"><div><strong>${esc(x.name)}</strong><small>Unit price</small></div><div class="right"><strong>${money(x.price)}</strong><div style="margin-top:6px"><button class="btn light small" onclick="itemDialog('${x.id}')">Edit</button></div></div></div>`).join('')||'<div class="empty">No services added yet.</div>'}
+function openInvoiceForm(){
+ draft=[];
+ invCustomerSearch.value='';
+ invCustomerId.value='';
+ customerResults.innerHTML='';
+ invDate.value=new Date().toISOString().slice(0,10);
+ invNumber.value='EDL-'+String(db.nextInvoice).padStart(5,'0');
+ invAdvance.value='0';
+ invNotes.value='';
+ invoiceItemSearch.value='';
+ itemResults.innerHTML='';
+ renderDraft();
+ showView('create');
+}
+function renderCustomerMatches(){
+ const q=invCustomerSearch.value.trim().toLowerCase();
+ invCustomerId.value='';
+ if(!q){customerResults.innerHTML='';return;}
+ const digits=q.replace(/\\D/g,'');
+ const matches=db.customers.filter(c=>
+   c.name.toLowerCase().includes(q) ||
+   (digits.length>0 && c.phone.replace(/\\D/g,'').includes(digits))
+ );
+ customerResults.innerHTML=matches.map(c=>
+   `<button type="button" class="customer-option" onclick="selectInvoiceCustomer('${esc(c.id)}')"><strong>${esc(c.name)}</strong><small>${esc(c.phone)}</small></button>`
+ ).join('') || '<div class="muted" style="padding:10px 2px">No matching customers found.</div>';
+}
+function selectInvoiceCustomer(id){
+ const c=db.customers.find(x=>x.id===id);
+ if(!c)return;
+ invCustomerId.value=c.id;
+ invCustomerSearch.value=c.name+' — '+c.phone;
+ customerResults.innerHTML='';
+}
+function searchInvoiceItems(){let q=invoiceItemSearch.value.toLowerCase();let arr=db.items.filter(x=>x.name.toLowerCase().includes(q));itemResults.innerHTML=q?arr.map(x=>`<div class="item-row"><div><strong>${esc(x.name)}</strong><div class="muted">${money(x.price)}</div></div><button class="btn light small" onclick="addDraftItem('${x.id}')">Add</button></div>`).join('')||'<div class="muted">No matching services.</div>':''}
+function addDraftItem(id){let x=db.items.find(a=>a.id===id);if(!x)return;draft.push({id:x.id,name:x.name,price:x.price,qty:1});renderDraft();invoiceItemSearch.value='';itemResults.innerHTML=''}
+function renderDraft(){draftItems.innerHTML=draft.map((x,i)=>`<div class="item-row"><div style="flex:1"><strong>${esc(x.name)}</strong><div class="muted">${money(x.price)} each</div><div style="display:flex;gap:6px;align-items:center;margin-top:7px"><button class="btn light small" onclick="changeQty(${i},-1)">−</button><strong>${x.qty}</strong><button class="btn light small" onclick="changeQty(${i},1)">＋</button></div></div><div class="right"><strong>${money(x.price*x.qty)}</strong><button class="btn danger small" style="margin-top:7px" onclick="removeDraft(${i})">Remove</button></div></div>`).join('')||'<div class="empty">Search and add a service to this invoice.</div>';renderDraftTotals()}
+function changeQty(i,d){draft[i].qty=Math.max(1,draft[i].qty+d);renderDraft()}
+function removeDraft(i){draft.splice(i,1);renderDraft()}
+function renderDraftTotals(){let s=draft.reduce((a,x)=>a+x.price*x.qty,0),a=Math.max(0,Math.min(Number(invAdvance.value)||0,s));draftSubtotal.textContent=money(s);draftAdvance.textContent=money(a);draftBalance.textContent=money(s-a)}
+function saveInvoice(){let c=db.customers.find(x=>x.id===invCustomerId.value);if(!c){toast('Select a saved customer');return}if(!draft.length){toast('Add at least one service');return}let total=draft.reduce((a,x)=>a+x.price*x.qty,0),advance=Number(invAdvance.value)||0;if(advance<0||advance>total){toast('Advance must be between zero and invoice total');return}let inv={id:crypto.randomUUID(),number:invNumber.value,date:invDate.value,customerId:c.id,customerName:c.name,customerPhone:c.phone,items:draft.map(x=>({...x})),total,advance,balance:total-advance,notes:invNotes.value.trim(),createdAt:new Date().toISOString()};db.invoices.push(inv);db.nextInvoice++;persist();currentInvoiceId=inv.id;renderInvoice(inv);showView('invoice');toast('Invoice saved')}
+function invoiceRow(x){return `<div class="record"><div><strong>${esc(x.number)} · ${esc(x.customerName)}</strong><small>${esc(x.date)} · Balance ${money(x.balance)}</small></div><div class="right"><strong>${money(x.total)}</strong><div style="margin-top:6px"><button class="btn light small" onclick="openSavedInvoice('${x.id}')">Open PDF</button></div></div></div>`}
+function renderHistory(){let q=(historySearch?.value||'').toLowerCase();historyList.innerHTML=db.invoices.slice().reverse().filter(x=>(x.number+' '+x.customerName+' '+x.customerPhone).toLowerCase().includes(q)).map(invoiceRow).join('')||'<div class="empty">No invoices found.</div>'}
+function openSavedInvoice(id){let x=db.invoices.find(a=>a.id===id);if(!x)return;currentInvoiceId=id;renderInvoice(x);showView('invoice')}
+function renderInvoice(x){invoiceDocument.innerHTML=`<div style="display:flex;justify-content:space-between;gap:10px"><div><h2>EasyDocs Lanka</h2><div style="font-size:10px;letter-spacing:2px;color:#92764a;margin-top:4px">PRIVATE LIMITED</div><div style="font:italic 13px Georgia,serif;margin-top:10px">Your Trust. Our Commitment.</div></div><div style="text-align:right"><div style="font-size:22px;font-family:Georgia,serif">INVOICE</div><strong>${esc(x.number)}</strong><div style="font-size:11px;color:#666;margin-top:5px">${esc(x.date)}</div></div></div><div class="goldline"></div><div style="font-size:11px;color:#666">BILL TO</div><strong>${esc(x.customerName)}</strong><div style="font-size:12px;color:#666">${esc(x.customerPhone)}</div><table><thead><tr><th>Service / Description</th><th class="num">Qty</th><th class="num">Rate</th><th class="num">Amount</th></tr></thead><tbody>${x.items.map(i=>`<tr><td>${esc(i.name)}</td><td class="num">${i.qty}</td><td class="num">${money(i.price)}</td><td class="num">${money(i.qty*i.price)}</td></tr>`).join('')}</tbody></table><div class="invtotal"><div><span>Subtotal</span><strong>${money(x.total)}</strong></div><div><span>Advance Paid</span><strong>${money(x.advance)}</strong></div><div class="due"><span>Balance Due</span><strong>${money(x.balance)}</strong></div></div>${x.notes?`<div style="margin-top:25px;font-size:12px"><strong>Notes</strong><p>${esc(x.notes)}</p></div>`:''}<div style="margin-top:60px;border-top:1px solid #ddd;padding-top:12px;font:italic 13px Georgia,serif;color:#92764a">Thank you for choosing EasyDocs Lanka.</div>`}
+async function shareInvoice(){try{let txt=`EasyDocs Lanka — ${currentInvoiceId}\n${location.href}`;if(navigator.share)await navigator.share({title:'EasyDocs Lanka Invoice',text:txt});else toast('Use Open / Save PDF to share the invoice')}catch(e){}}
+function backupData(){let blob=new Blob([JSON.stringify({...db,backupCreatedAt:new Date().toISOString(),app:'EasyDocs Lanka'},null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='easydocs-lanka-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();URL.revokeObjectURL(a.href);toast('Backup downloaded')}
+function restoreData(){let f=restoreFile.files[0];if(!f){toast('Choose a backup JSON file first');return}let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(!Array.isArray(d.customers)||!Array.isArray(d.items)||!Array.isArray(d.invoices))throw Error();if(!confirm('Restore will replace the data currently on this device. Continue?'))return;db={customers:d.customers,items:d.items,invoices:d.invoices,nextInvoice:d.nextInvoice||d.invoices.length+1};persist();toast('Backup restored')}catch(e){toast('Invalid backup file')}};r.readAsText(f)}
+function clearData(){if(!confirm('Permanently delete all customers, services and invoices from this device? Download a backup first.'))return;db={customers:[],items:[],invoices:[],nextInvoice:1};persist();toast('App data cleared')}
+renderAll();
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body></html>
