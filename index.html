@@ -350,7 +350,22 @@ async function shareInvoice(){
 function getLocalSnapshots(){try{const a=JSON.parse(localStorage.getItem(SNAPSHOT_KEY)||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}}
 function renderBackupStatus(){const a=getLocalSnapshots();const count=document.getElementById('backupCount'),last=document.getElementById('backupLast'),history=document.getElementById('backupHistory');if(!count||!last||!history)return;count.textContent=String(a.length);const latest=a[a.length-1];last.textContent=latest?new Date(latest.createdAt).toLocaleString('en-LK',{dateStyle:'short',timeStyle:'short'}):'Not yet';history.innerHTML=a.length?a.slice().reverse().map((x,revIndex)=>{const index=a.length-1-revIndex;const d=x.data||{};const customers=(d.customers||[]).length,items=(d.items||[]).length,invoices=(d.invoices||[]).length;const empty=customers+items+invoices===0;const label=new Date(x.createdAt).toLocaleString('en-LK',{dateStyle:'medium',timeStyle:'short'});return `<div class="backup-record"><div class="backup-record-info"><strong>${esc(label)}</strong><small>${esc(x.reason||'Saved backup')} · ${customers} customers · ${items} services · ${invoices} invoices${empty?' · EMPTY BACKUP':''}</small></div><div class="backup-record-actions"><button class="btn light small" onclick="downloadLocalSnapshot(${index})">Download</button><button class="btn light small" onclick="restoreLocalSnapshot(${index})">Restore</button>${empty?`<button class="btn danger small" onclick="deleteEmptyLocalSnapshot(${index})">Delete empty backup</button>`:''}</div></div>`}).join(''):'<div class="empty">No backups saved yet.</div>'}
 function deleteEmptyLocalSnapshot(index){const a=getLocalSnapshots();const x=a[index];if(!x||!x.data){toast('Backup not found');return}if(snapshotRecordCount(x.data)!==0){toast('This backup contains records and cannot be deleted by this cleanup action.');return}if(!confirm('Delete this empty backup only? Your customers, services, invoices and other backups will not be changed.'))return;a.splice(index,1);try{localStorage.setItem(SNAPSHOT_KEY,JSON.stringify(a));renderBackupStatus();toast('Empty backup deleted. Other backups were kept.')}catch(e){toast('Could not delete this backup. Please try again.')}}
-function createManualSnapshot(){const ok=saveLocalSnapshot('Manual backup');renderBackupStatus();toast(ok?'Backup saved on this device':'Could not save backup. Device storage may be full.')}
+function createManualSnapshot(){
+ const current=getVerifiedSnapshotData();
+ const snapshots=getLocalSnapshots();
+ const now=Date.now();
+ // Prevent accidental repeated taps from storing the same manual backup twice.
+ // A new manual backup is still allowed when data changes, or after 5 minutes.
+ const recentDuplicate=snapshots.slice().reverse().find(x=>{
+  if(!x||x.reason!=='Manual backup'||!x.createdAt||!x.data)return false;
+  const age=now-new Date(x.createdAt).getTime();
+  return age>=0&&age<5*60*1000&&JSON.stringify(x.data)===JSON.stringify(current);
+ });
+ if(recentDuplicate){renderBackupStatus();toast('Same data was backed up just now. Duplicate backup skipped.');return;}
+ const ok=saveLocalSnapshot('Manual backup');
+ renderBackupStatus();
+ toast(ok?'Backup saved on this device':'Could not save backup. Device storage may be full.');
+}
 function createDailySnapshotIfNeeded(){const a=getLocalSnapshots();const todayKey=new Date().toLocaleDateString('en-CA');const latest=a[a.length-1];if(!latest||new Date(latest.createdAt).toLocaleDateString('en-CA')!==todayKey){saveLocalSnapshot('Daily backup when app opened');}renderBackupStatus()}
 function downloadJsonObject(data,filename){const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=filename;a.style.display='none';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000)}
 function backupData(){downloadJsonObject({...db,backupCreatedAt:new Date().toISOString(),app:'EasyDocs Lanka',backupType:'manual-export'},'easydocs-lanka-backup-'+new Date().toISOString().slice(0,10)+'.json');toast('Backup file prepared. Save it in Files.')}
