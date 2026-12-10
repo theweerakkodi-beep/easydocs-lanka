@@ -137,11 +137,19 @@ dialog{border:0;border-radius:18px;padding:0;width:min(92vw,520px);max-height:88
   <div class="field"><label>Tax</label><input value="Not applicable" readonly></div>
  </div>
  <div class="panel" style="margin-top:12px">
-  <h3 style="font:500 19px Georgia,serif;margin:0 0 5px">Backup & Restore</h3><p class="muted">This first build stores records on this device. Export a backup file regularly and keep it somewhere safe.</p>
-  <button class="btn gold full" onclick="backupData()">Download Backup JSON</button>
-  <div class="field"><label>Restore from backup file</label><input type="file" id="restoreFile" accept=".json,application/json"></div>
-  <button class="btn light full" onclick="restoreData()">Restore Backup</button>
-  <p class="muted" style="margin-top:12px">Google Drive sign-in and scheduled daily cloud backup will be added in a later integration phase. They are not active in this starter build.</p>
+  <h3 style="font:500 19px Georgia,serif;margin:0 0 5px">Automatic Local Backup</h3>
+  <p class="muted">A backup is saved on this iPhone whenever customer, service or invoice data is saved. A daily backup is also created when you open the app on a new day.</p>
+  <div class="grid" style="margin:12px 0">
+   <div class="stat"><span>Saved backups</span><strong id="backupCount">0</strong></div>
+   <div class="stat"><span>Last backup</span><strong id="backupLast" style="font-size:14px">Not yet</strong></div>
+  </div>
+  <button class="btn gold full" onclick="backupData()">Download Backup File (JSON)</button>
+  <button class="btn light full" style="margin-top:8px" onclick="createManualSnapshot()">Save Backup Now</button>
+  <div class="field"><label>Restore from downloaded backup file</label><input type="file" id="restoreFile" accept=".json,application/json"></div>
+  <button class="btn light full" onclick="restoreData()">Restore Backup File</button>
+  <h3 style="font:500 17px Georgia,serif;margin:18px 0 5px">Automatic Backup History</h3>
+  <div id="backupHistory"><div class="empty">No backups yet.</div></div>
+  <p class="muted" style="margin-top:12px">Local backups stay in this browser on this iPhone. They may be lost if website data is cleared or the browser is reset. Download a JSON backup regularly and save it in the Files app. Daily backup runs when the app is opened; it cannot run while the app is closed.</p>
  </div>
  <div class="panel" style="margin-top:12px"><h3 style="font:500 19px Georgia,serif;margin:0 0 5px">Device Data</h3><p class="muted">Records are saved in this browser on this device. Avoid clearing website data until you have a backup.</p><button class="btn danger full" onclick="clearData()">Delete all app data</button></div>
 </section>
@@ -160,13 +168,13 @@ dialog{border:0;border-radius:18px;padding:0;width:min(92vw,520px);max-height:88
 <script>
 const KEY='easydocs_lanka_v1';
 const SNAPSHOT_KEY='easydocs_lanka_local_snapshots_v1';
-const MAX_LOCAL_SNAPSHOTS=5;
+const MAX_LOCAL_SNAPSHOTS=10;
 let db=loadDB(), draft=[], currentInvoiceId=null;
 function loadDB(){try{return JSON.parse(localStorage.getItem(KEY))||{customers:[],items:[],invoices:[],nextInvoice:1}}catch(e){return{customers:[],items:[],invoices:[],nextInvoice:1}}}
-function saveLocalSnapshot(){
+function saveLocalSnapshot(reason='Automatic data change'){
  try{
   const snapshots=JSON.parse(localStorage.getItem(SNAPSHOT_KEY)||'[]');
-  snapshots.push({createdAt:new Date().toISOString(),data:JSON.parse(JSON.stringify(db))});
+  snapshots.push({createdAt:new Date().toISOString(),reason,data:JSON.parse(JSON.stringify(db))});
   while(snapshots.length>MAX_LOCAL_SNAPSHOTS)snapshots.shift();
   try{localStorage.setItem(SNAPSHOT_KEY,JSON.stringify(snapshots));}
   catch(storageError){
@@ -178,7 +186,7 @@ function saveLocalSnapshot(){
   return true;
  }catch(e){console.warn('Automatic local snapshot failed.',e);return false;}
 }
-function persist(){localStorage.setItem(KEY,JSON.stringify(db));saveLocalSnapshot();renderAll()}
+function persist(){localStorage.setItem(KEY,JSON.stringify(db));const saved=saveLocalSnapshot('Customer / Service / Invoice updated');renderAll();renderBackupStatus();if(!saved)toast('Data saved, but local backup could not be created. Export a JSON backup.');}
 function money(n){return 'LKR '+Number(n||0).toLocaleString('en-LK',{minimumFractionDigits:2,maximumFractionDigits:2})}
 function esc(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function toast(s){let t=document.getElementById('toast');t.textContent=s;t.style.display='block';setTimeout(()=>t.style.display='none',2300)}
@@ -294,10 +302,18 @@ async function shareInvoice(){
   toast('Could not create/share PDF. Please try again.');
  }finally{if(button){button.disabled=false;button.textContent=oldLabel}}
 }
-function backupData(){let blob=new Blob([JSON.stringify({...db,backupCreatedAt:new Date().toISOString(),app:'EasyDocs Lanka'},null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='easydocs-lanka-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();URL.revokeObjectURL(a.href);toast('Backup downloaded')}
-function restoreData(){let f=restoreFile.files[0];if(!f){toast('Choose a backup JSON file first');return}let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(!Array.isArray(d.customers)||!Array.isArray(d.items)||!Array.isArray(d.invoices))throw Error();if(!confirm('Restore will replace the data currently on this device. Continue?'))return;db={customers:d.customers,items:d.items,invoices:d.invoices,nextInvoice:d.nextInvoice||d.invoices.length+1};persist();toast('Backup restored')}catch(e){toast('Invalid backup file')}};r.readAsText(f)}
+function getLocalSnapshots(){try{const a=JSON.parse(localStorage.getItem(SNAPSHOT_KEY)||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}}
+function renderBackupStatus(){const a=getLocalSnapshots();const count=document.getElementById('backupCount'),last=document.getElementById('backupLast'),history=document.getElementById('backupHistory');if(!count||!last||!history)return;count.textContent=String(a.length);const latest=a[a.length-1];last.textContent=latest?new Date(latest.createdAt).toLocaleString('en-LK',{dateStyle:'short',timeStyle:'short'}):'Not yet';history.innerHTML=a.length?a.slice().reverse().map((x,revIndex)=>{const index=a.length-1-revIndex;const d=x.data||{};const label=new Date(x.createdAt).toLocaleString('en-LK',{dateStyle:'medium',timeStyle:'short'});return `<div class="record"><div><strong>${esc(label)}</strong><small>${esc(x.reason||'Saved backup')} · ${(d.customers||[]).length} customers · ${(d.items||[]).length} services · ${(d.invoices||[]).length} invoices</small></div><div class="right"><button class="btn light small" onclick="downloadLocalSnapshot(${index})">Download</button><button class="btn light small" style="margin-top:5px" onclick="restoreLocalSnapshot(${index})">Restore</button></div></div>`}).join(''):'<div class="empty">No backups saved yet.</div>'}
+function createManualSnapshot(){const ok=saveLocalSnapshot('Manual backup');renderBackupStatus();toast(ok?'Backup saved on this device':'Could not save backup. Device storage may be full.')}
+function createDailySnapshotIfNeeded(){const a=getLocalSnapshots();const todayKey=new Date().toLocaleDateString('en-CA');const latest=a[a.length-1];if(!latest||new Date(latest.createdAt).toLocaleDateString('en-CA')!==todayKey){saveLocalSnapshot('Daily backup when app opened');}renderBackupStatus()}
+function downloadJsonObject(data,filename){const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=filename;a.style.display='none';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000)}
+function backupData(){downloadJsonObject({...db,backupCreatedAt:new Date().toISOString(),app:'EasyDocs Lanka',backupType:'manual-export'},'easydocs-lanka-backup-'+new Date().toISOString().slice(0,10)+'.json');toast('Backup file prepared. Save it in Files.')}
+function downloadLocalSnapshot(index){const x=getLocalSnapshots()[index];if(!x){toast('Backup not found');return}downloadJsonObject({...x.data,backupCreatedAt:x.createdAt,app:'EasyDocs Lanka',backupType:'local-snapshot'},'easydocs-lanka-snapshot-'+new Date(x.createdAt).toISOString().slice(0,10)+'.json');toast('Snapshot file prepared.')}
+function restoreLocalSnapshot(index){const x=getLocalSnapshots()[index];if(!x||!x.data){toast('Backup not found');return}if(!confirm('Restore this saved backup? Current data will be replaced. A backup of the current data will be saved first.'))return;saveLocalSnapshot('Before restoring an earlier backup');db={customers:x.data.customers||[],items:x.data.items||[],invoices:x.data.invoices||[],nextInvoice:x.data.nextInvoice||1};localStorage.setItem(KEY,JSON.stringify(db));renderAll();renderBackupStatus();toast('Backup restored successfully')}
+function restoreData(){let f=restoreFile.files[0];if(!f){toast('Choose a backup JSON file first');return}let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(!Array.isArray(d.customers)||!Array.isArray(d.items)||!Array.isArray(d.invoices))throw Error();if(!confirm('Restore will replace the data currently on this device. A backup of current data will be saved first. Continue?'))return;saveLocalSnapshot('Before restoring JSON backup');db={customers:d.customers,items:d.items,invoices:d.invoices,nextInvoice:d.nextInvoice||d.invoices.length+1};localStorage.setItem(KEY,JSON.stringify(db));renderAll();renderBackupStatus();restoreFile.value='';toast('Backup restored')}catch(e){toast('Invalid backup file')}};r.readAsText(f)}
 function clearData(){if(!confirm('Permanently delete all customers, services and invoices from this device? Download a backup first.'))return;db={customers:[],items:[],invoices:[],nextInvoice:1};persist();toast('App data cleared')}
 renderAll();
+createDailySnapshotIfNeeded();
 if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
 </script>
 </body></html>
