@@ -163,8 +163,39 @@ function renderCustomers(){let q=(customerSearch?.value||'').toLowerCase();custo
 function itemDialog(id){let x=db.items.find(a=>a.id===id);itemEditId.value=x?.id||'';itemModalTitle.textContent=x?'Edit Service':'Add Service';itemName.value=x?.name||'';itemPrice.value=x?.price??'';itemModal.showModal()}
 function saveItem(){let name=itemName.value.trim(),price=Number(itemPrice.value),id=itemEditId.value;if(!name||!Number.isFinite(price)||price<0){toast('Enter a valid name and price');return}let o={id:id||crypto.randomUUID(),name,price};if(id)db.items=db.items.map(x=>x.id===id?o:x);else db.items.push(o);itemModal.close();persist();toast('Service saved')}
 function renderItems(){let q=(itemSearch?.value||'').toLowerCase();itemList.innerHTML=db.items.filter(x=>x.name.toLowerCase().includes(q)).map(x=>`<div class="record"><div><strong>${esc(x.name)}</strong><small>Unit price</small></div><div class="right"><strong>${money(x.price)}</strong><div style="margin-top:6px"><button class="btn light small" onclick="itemDialog('${x.id}')">Edit</button></div></div></div>`).join('')||'<div class="empty">No services added yet.</div>'}
-function openInvoiceForm(){draft=[];invCustomerSearch.value='';invCustomerId.value='';invDate.value=new Date().toISOString().slice(0,10);invNumber.value='EDL-'+String(db.nextInvoice).padStart(5,'0');invAdvance.value='0';invNotes.value='';invoiceItemSearch.value='';itemResults.innerHTML='';renderDraft();showView('create')}
-function matchCustomer(){let v=invCustomerSearch.value.toLowerCase();let c=db.customers.find(x=>x.name.toLowerCase()===v||x.phone===v);invCustomerId.value=c?.id||''}
+
+function openInvoiceForm(){
+  draft=[];
+  invCustomerSearch.value='';
+  invCustomerId.value='';
+
+  customerOptions.innerHTML=db.customers.map(c=>
+    `<option value="${esc(c.name)} — ${esc(c.phone)}"></option>`
+  ).join('');
+
+  invDate.value=new Date().toISOString().slice(0,10);
+  invNumber.value='EDL-'+String(db.nextInvoice).padStart(5,'0');
+  invAdvance.value='0';
+  invNotes.value='';
+  invoiceItemSearch.value='';
+  itemResults.innerHTML='';
+  renderDraft();
+  showView('create');
+}
+
+
+function matchCustomer(){
+  let v=invCustomerSearch.value.trim().toLowerCase();
+
+  let c=db.customers.find(x=>
+    v===x.name.toLowerCase() ||
+    v===x.phone.toLowerCase() ||
+    v===(x.name+' — '+x.phone).toLowerCase()
+  );
+
+  invCustomerId.value=c?.id||'';
+}
+
 function searchInvoiceItems(){let q=invoiceItemSearch.value.toLowerCase();let arr=db.items.filter(x=>x.name.toLowerCase().includes(q));itemResults.innerHTML=q?arr.map(x=>`<div class="item-row"><div><strong>${esc(x.name)}</strong><div class="muted">${money(x.price)}</div></div><button class="btn light small" onclick="addDraftItem('${x.id}')">Add</button></div>`).join('')||'<div class="muted">No matching services.</div>':''}
 function addDraftItem(id){let x=db.items.find(a=>a.id===id);if(!x)return;draft.push({id:x.id,name:x.name,price:x.price,qty:1});renderDraft();invoiceItemSearch.value='';itemResults.innerHTML=''}
 function renderDraft(){draftItems.innerHTML=draft.map((x,i)=>`<div class="item-row"><div style="flex:1"><strong>${esc(x.name)}</strong><div class="muted">${money(x.price)} each</div><div style="display:flex;gap:6px;align-items:center;margin-top:7px"><button class="btn light small" onclick="changeQty(${i},-1)">−</button><strong>${x.qty}</strong><button class="btn light small" onclick="changeQty(${i},1)">＋</button></div></div><div class="right"><strong>${money(x.price*x.qty)}</strong><button class="btn danger small" style="margin-top:7px" onclick="removeDraft(${i})">Remove</button></div></div>`).join('')||'<div class="empty">Search and add a service to this invoice.</div>';renderDraftTotals()}
