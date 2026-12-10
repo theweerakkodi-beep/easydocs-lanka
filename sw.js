@@ -1,4 +1,4 @@
-const CACHE_NAME = 'easydocs-lanka-2026-12-10-fix3';
+const CACHE_NAME = 'easydocs-lanka-2026-12-10-sharepdf-fix4';
 const APP_FILES = ['./', './index.html', './manifest.webmanifest'];
 self.addEventListener('install', event => {
   self.skipWaiting();

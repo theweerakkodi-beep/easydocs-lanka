@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="EasyDocs Lanka">
 <link rel="manifest" href="manifest.webmanifest">
 <title>EasyDocs Lanka | Invoicing</title>
-<meta name="app-version" content="2026-12-10-fix3">
+<meta name="app-version" content="2026-12-10-sharepdf-fix4">
 <style>
 :root{--navy:#111c2b;--navy2:#1b2a3d;--gold:#c6a875;--gold2:#e1c99e;--ivory:#f7f4ed;--paper:#fffefa;--ink:#202938;--muted:#78808b;--line:#e7e1d6;--green:#287a5b;--red:#b34e4e;--shadow:0 14px 40px #101b2a12}
 *{box-sizing:border-box}body{margin:0;background:var(--ivory);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
@@ -121,7 +121,7 @@ dialog{border:0;border-radius:18px;padding:0;width:min(92vw,520px);max-height:88
 <section class="view" id="invoiceView">
  <div class="section-head no-print"><h2>Invoice</h2><button class="btn light small" onclick="showView('history')">Back</button></div>
  <div id="invoiceDocument" class="invoice-paper"></div>
- <div class="actions no-print"><button class="btn gold" onclick="window.print()">Open / Save PDF</button><button class="btn light" onclick="shareInvoice()">Share</button></div>
+ <div class="actions no-print"><button class="btn gold" onclick="window.print()">Open / Save PDF</button><button class="btn light" onclick="shareInvoice()">Share PDF</button></div>
 </section>
 <section class="view" id="settingsView">
  <div class="section-head"><h2>Settings & Backup</h2></div>
@@ -152,6 +152,7 @@ dialog{border:0;border-radius:18px;padding:0;width:min(92vw,520px);max-height:88
 </nav>
 <dialog id="customerModal"><div class="modal"><h3 id="customerModalTitle">Add Customer</h3><input type="hidden" id="customerEditId"><div class="field"><label>Customer Name *</label><input id="customerName" autocomplete="name"></div><div class="field"><label>Phone Number *</label><input id="customerPhone" type="tel" autocomplete="tel"></div><div class="field"><label>Email (optional)</label><input id="customerEmail" type="email"></div><div class="field"><label>Address (optional)</label><textarea id="customerAddress" rows="2"></textarea></div><button class="btn light full" onclick="pasteContact()">Paste Contact Details</button><div class="actions"><button class="btn gold" onclick="saveCustomer()">Save</button><button class="btn light" onclick="customerModal.close()">Cancel</button></div></div></dialog>
 <dialog id="itemModal"><div class="modal"><h3 id="itemModalTitle">Add Service</h3><input type="hidden" id="itemEditId"><div class="field"><label>Service / Item Name *</label><input id="itemName"></div><div class="field"><label>Unit Price (LKR) *</label><input id="itemPrice" type="number" min="0" step=".01"></div><button class="btn gold full" onclick="saveItem()">Save Service</button><button class="btn light full" style="margin-top:8px" onclick="itemModal.close()">Cancel</button></div></dialog>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.2/html2pdf.bundle.min.js" referrerpolicy="no-referrer"></script>
 <script>
 const KEY='easydocs_lanka_v1';
 let db=loadDB(), draft=[], currentInvoiceId=null;
@@ -215,7 +216,40 @@ function invoiceRow(x){return `<div class="record"><div><strong>${esc(x.number)}
 function renderHistory(){let q=(historySearch?.value||'').toLowerCase();historyList.innerHTML=db.invoices.slice().reverse().filter(x=>(x.number+' '+x.customerName+' '+x.customerPhone).toLowerCase().includes(q)).map(invoiceRow).join('')||'<div class="empty">No invoices found.</div>'}
 function openSavedInvoice(id){let x=db.invoices.find(a=>a.id===id);if(!x)return;currentInvoiceId=id;renderInvoice(x);showView('invoice')}
 function renderInvoice(x){invoiceDocument.innerHTML=`<div style="display:flex;justify-content:space-between;gap:10px"><div><h2>EasyDocs Lanka</h2><div style="font-size:10px;letter-spacing:2px;color:#92764a;margin-top:4px">PRIVATE LIMITED</div><div style="font:italic 13px Georgia,serif;margin-top:10px">Your Trust. Our Commitment.</div></div><div style="text-align:right"><div style="font-size:22px;font-family:Georgia,serif">INVOICE</div><strong>${esc(x.number)}</strong><div style="font-size:11px;color:#666;margin-top:5px">${esc(x.date)}</div></div></div><div class="goldline"></div><div style="font-size:11px;color:#666">BILL TO</div><strong>${esc(x.customerName)}</strong><div style="font-size:12px;color:#666">${esc(x.customerPhone)}</div><table><thead><tr><th>Service / Description</th><th class="num">Qty</th><th class="num">Rate</th><th class="num">Amount</th></tr></thead><tbody>${x.items.map(i=>`<tr><td>${esc(i.name)}</td><td class="num">${i.qty}</td><td class="num">${money(i.price)}</td><td class="num">${money(i.qty*i.price)}</td></tr>`).join('')}</tbody></table><div class="invtotal"><div><span>Subtotal</span><strong>${money(x.total)}</strong></div><div><span>Advance Paid</span><strong>${money(x.advance)}</strong></div><div class="due"><span>Balance Due</span><strong>${money(x.balance)}</strong></div></div>${x.notes?`<div style="margin-top:25px;font-size:12px"><strong>Notes</strong><p>${esc(x.notes)}</p></div>`:''}<div style="margin-top:60px;border-top:1px solid #ddd;padding-top:12px;font:italic 13px Georgia,serif;color:#92764a">Thank you for choosing EasyDocs Lanka.</div>`}
-async function shareInvoice(){try{let txt=`EasyDocs Lanka — ${currentInvoiceId}\n${location.href}`;if(navigator.share)await navigator.share({title:'EasyDocs Lanka Invoice',text:txt});else toast('Use Open / Save PDF to share the invoice')}catch(e){}}
+async function shareInvoice(){
+ const invoice=db.invoices.find(x=>x.id===currentInvoiceId);
+ if(!invoice){toast('Open an invoice before sharing');return}
+ if(typeof html2pdf==='undefined'){toast('PDF tool is still loading. Check internet and try again.');return}
+ const button=document.querySelector('#invoiceView .actions button:nth-child(2)');
+ const oldLabel=button?button.textContent:'';
+ if(button){button.disabled=true;button.textContent='Preparing PDF…'}
+ try{
+  const filename=`EasyDocs-Lanka-${String(invoice.number||'Invoice').replace(/[^a-z0-9_-]/gi,'-')}.pdf`;
+  const options={
+   margin:[8,8,8,8],
+   filename,
+   image:{type:'jpeg',quality:0.98},
+   html2canvas:{scale:2,useCORS:true,backgroundColor:'#ffffff',logging:false,scrollY:0},
+   jsPDF:{unit:'mm',format:'a4',orientation:'portrait'},
+   pagebreak:{mode:['css','legacy']}
+  };
+  const blob=await html2pdf().set(options).from(document.getElementById('invoiceDocument')).outputPdf('blob');
+  const file=new File([blob],filename,{type:'application/pdf'});
+  if(navigator.share && navigator.canShare && navigator.canShare({files:[file]})){
+   await navigator.share({files:[file],title:`EasyDocs Lanka ${invoice.number}`,text:`Invoice ${invoice.number} from EasyDocs Lanka`});
+   toast('PDF ready to share');
+  }else{
+   const url=URL.createObjectURL(blob);
+   const a=document.createElement('a');a.href=url;a.download=filename;a.style.display='none';document.body.appendChild(a);a.click();a.remove();
+   setTimeout(()=>URL.revokeObjectURL(url),60000);
+   toast('PDF downloaded. Open it from Files and use Share to send on WhatsApp.');
+  }
+ }catch(e){
+  if(e && e.name==='AbortError') return;
+  console.error('Invoice PDF share failed',e);
+  toast('Could not create/share PDF. Please try Open / Save PDF.');
+ }finally{if(button){button.disabled=false;button.textContent=oldLabel}}
+}
 function backupData(){let blob=new Blob([JSON.stringify({...db,backupCreatedAt:new Date().toISOString(),app:'EasyDocs Lanka'},null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='easydocs-lanka-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();URL.revokeObjectURL(a.href);toast('Backup downloaded')}
 function restoreData(){let f=restoreFile.files[0];if(!f){toast('Choose a backup JSON file first');return}let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(!Array.isArray(d.customers)||!Array.isArray(d.items)||!Array.isArray(d.invoices))throw Error();if(!confirm('Restore will replace the data currently on this device. Continue?'))return;db={customers:d.customers,items:d.items,invoices:d.invoices,nextInvoice:d.nextInvoice||d.invoices.length+1};persist();toast('Backup restored')}catch(e){toast('Invalid backup file')}};r.readAsText(f)}
 function clearData(){if(!confirm('Permanently delete all customers, services and invoices from this device? Download a backup first.'))return;db={customers:[],items:[],invoices:[],nextInvoice:1};persist();toast('App data cleared')}
