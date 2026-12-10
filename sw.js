@@ -1,11 +1,9 @@
-const CACHE_NAME = 'easydocs-lanka-2026-12-10-fix2';
+const CACHE_NAME = 'easydocs-lanka-2026-12-10-fix3';
 const APP_FILES = ['./', './index.html', './manifest.webmanifest'];
-
 self.addEventListener('install', event => {
   self.skipWaiting();
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_FILES)));
 });
-
 self.addEventListener('activate', event => {
   event.waitUntil((async () => {
     const keys = await caches.keys();
@@ -13,12 +11,9 @@ self.addEventListener('activate', event => {
     await self.clients.claim();
   })());
 });
-
 self.addEventListener('fetch', event => {
   const request = event.request;
   if (request.method !== 'GET') return;
-
-  // Always check the network first for the app shell so GitHub updates appear.
   if (request.mode === 'navigate' || new URL(request.url).pathname.endsWith('/index.html')) {
     event.respondWith((async () => {
       try {
@@ -32,7 +27,6 @@ self.addEventListener('fetch', event => {
     })());
     return;
   }
-
   event.respondWith((async () => {
     const cached = await caches.match(request);
     if (cached) return cached;
