@@ -138,7 +138,7 @@ dialog{border:0;border-radius:18px;padding:0;width:min(92vw,520px);max-height:88
  </div>
  <div class="panel" style="margin-top:12px">
   <h3 style="font:500 19px Georgia,serif;margin:0 0 5px">Automatic Local Backup</h3>
-  <p class="muted">A backup is saved on this iPhone whenever customer, service or invoice data is saved. A daily backup is also created when you open the app on a new day.</p>
+  <p class="muted">A verified backup is saved on this iPhone whenever customer, service or invoice data is saved. A daily backup is also created when you open the app on a new day.</p>
   <div class="grid" style="margin:12px 0">
    <div class="stat"><span>Saved backups</span><strong id="backupCount">0</strong></div>
    <div class="stat"><span>Last backup</span><strong id="backupLast" style="font-size:14px">Not yet</strong></div>
@@ -171,20 +171,54 @@ const SNAPSHOT_KEY='easydocs_lanka_local_snapshots_v1';
 const MAX_LOCAL_SNAPSHOTS=10;
 let db=loadDB(), draft=[], currentInvoiceId=null;
 function loadDB(){try{return JSON.parse(localStorage.getItem(KEY))||{customers:[],items:[],invoices:[],nextInvoice:1}}catch(e){return{customers:[],items:[],invoices:[],nextInvoice:1}}}
+function snapshotRecordCount(data){
+ return ['customers','items','invoices'].reduce((sum,key)=>sum+(Array.isArray(data?.[key])?data[key].length:0),0);
+}
+function getVerifiedSnapshotData(){
+ // localStorage is the last successfully committed copy. Prefer it if the
+ // in-memory state is unexpectedly older/emptier than the committed data.
+ let live=db;
+ try{
+  const stored=JSON.parse(localStorage.getItem(KEY)||'null');
+  if(stored&&Array.isArray(stored.customers)&&Array.isArray(stored.items)&&Array.isArray(stored.invoices)){
+   if(snapshotRecordCount(stored)>snapshotRecordCount(live)) live=stored;
+  }
+ }catch(e){console.warn('Could not verify the saved app data before backup.',e);}
+ return JSON.parse(JSON.stringify({
+  customers:Array.isArray(live.customers)?live.customers:[],
+  items:Array.isArray(live.items)?live.items:[],
+  invoices:Array.isArray(live.invoices)?live.invoices:[],
+  nextInvoice:live.nextInvoice||1
+ }));
+}
 function saveLocalSnapshot(reason='Automatic data change'){
  try{
-  const snapshots=JSON.parse(localStorage.getItem(SNAPSHOT_KEY)||'[]');
-  snapshots.push({createdAt:new Date().toISOString(),reason,data:JSON.parse(JSON.stringify(db))});
+  const snapshotData=getVerifiedSnapshotData();
+  const storedData=(()=>{try{return JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){return null}})();
+  // Never create a blank snapshot if the committed app database contains records.
+  if(snapshotRecordCount(snapshotData)===0 && snapshotRecordCount(storedData)>0){
+   console.warn('Backup skipped: refusing to save an empty snapshot over existing app data.');
+   return false;
+  }
+  const snapshots=getLocalSnapshots();
+  snapshots.push({createdAt:new Date().toISOString(),reason,data:snapshotData});
   while(snapshots.length>MAX_LOCAL_SNAPSHOTS)snapshots.shift();
   try{localStorage.setItem(SNAPSHOT_KEY,JSON.stringify(snapshots));}
   catch(storageError){
    // If device storage is nearly full, discard the oldest snapshots and retry.
    while(snapshots.length>1){snapshots.shift();try{localStorage.setItem(SNAPSHOT_KEY,JSON.stringify(snapshots));return true}catch(e){}}
-   console.warn('Automatic local snapshot could not be saved because device storage is full.',storageError);
+   console.warn('Automatic local backup could not be saved because device storage is full.',storageError);
+   return false;
+  }
+  // Read back the saved entry and verify its record counts before reporting success.
+  const check=getLocalSnapshots();
+  const last=check[check.length-1];
+  if(!last||snapshotRecordCount(last.data)!==snapshotRecordCount(snapshotData)){
+   console.warn('Backup verification failed after writing the snapshot.');
    return false;
   }
   return true;
- }catch(e){console.warn('Automatic local snapshot failed.',e);return false;}
+ }catch(e){console.warn('Automatic local backup failed.',e);return false;}
 }
 function persist(){localStorage.setItem(KEY,JSON.stringify(db));const saved=saveLocalSnapshot('Customer / Service / Invoice updated');renderAll();renderBackupStatus();if(!saved)toast('Data saved, but local backup could not be created. Export a JSON backup.');}
 function money(n){return 'LKR '+Number(n||0).toLocaleString('en-LK',{minimumFractionDigits:2,maximumFractionDigits:2})}
