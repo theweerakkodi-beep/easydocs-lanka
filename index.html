@@ -19,39 +19,20 @@ main{max-width:760px;margin:auto;padding:18px}.view{display:none}.view.active{di
 .actions{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:15px}.btn{border:0;border-radius:11px;padding:12px 14px;background:var(--navy);color:white;font-weight:600;font-size:13px}.btn.gold{background:var(--gold);color:#172234}.btn.light{background:#f1ece2;color:var(--navy);border:1px solid var(--line)}.btn.danger{background:#f8e9e7;color:var(--red)}.btn.full{width:100%}.btn.small{padding:8px 10px;font-size:12px}
 nav{position:fixed;z-index:10;bottom:0;left:0;right:0;background:#fffefaed;backdrop-filter:blur(18px);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:8px 4px calc(8px + env(safe-area-inset-bottom))}
 nav button{border:0;background:none;color:#7d8490;font-size:10px;display:flex;flex-direction:column;gap:4px;align-items:center;min-width:54px}nav button b{font-size:19px;font-weight:400}nav button.active{color:var(--navy)}nav button.active b{color:var(--gold)}
-.field{margin:12px 0}.field label{display:block;font-size:12px;font-weight:650;margin-bottom:6px;color:#485363}.field input,.field textarea,.search{width:100%;border:1px solid var(--line);background:white;border-radius:10px;padding:12px;color:var(--ink);outline:none}.field input:focus,.field textarea:focus,.search:focus{border-color:var(--gold)}.row{display:flex;gap:10px}.row>*{flex:1;min-width:0}.invoice-meta .field{flex:1 1 0;min-width:0}.invoice-meta input{display:block;width:100%;max-width:100%;min-width:0}
+.field{margin:12px 0}.field label{display:block;font-size:12px;font-weight:650;margin-bottom:6px;color:#485363}.field input,.field textarea,.search{width:100%;border:1px solid var(--line);background:white;border-radius:10px;padding:12px;color:var(--ink);outline:none}.field input:focus,.field textarea:focus,.search:focus{border-color:var(--gold)}.row{display:flex;gap:10px}.row>*{flex:1;min-width:0}
 .item-row,.record{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.record:last-child,.item-row:last-child{border-bottom:0}.record strong{font-size:14px}.record small{display:block;color:var(--muted);font-size:11px;margin-top:4px}.record .right{text-align:right;white-space:nowrap}.empty{text-align:center;padding:28px 10px;color:var(--muted);font-size:13px}
 .totalbox{background:var(--navy);color:white;border-radius:14px;padding:15px;margin-top:14px}.total-line{display:flex;justify-content:space-between;padding:5px 0;font-size:13px}.total-line.balance{border-top:1px solid #ffffff35;margin-top:7px;padding-top:12px;font-weight:700;color:var(--gold2);font-size:16px}
 .badge{display:inline-block;padding:4px 8px;border-radius:20px;background:#edf3ef;color:var(--green);font-size:10px}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.hidden{display:none!important}
 dialog{border:0;border-radius:18px;padding:0;width:min(92vw,520px);max-height:88vh;box-shadow:0 20px 80px #0005}dialog::backdrop{background:#10182788}.modal{padding:20px;max-height:88vh;overflow:auto}.modal h3{font:500 22px Georgia,serif;margin:0 0 12px}.toast{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:30;background:var(--navy);color:white;padding:11px 16px;border-radius:12px;box-shadow:var(--shadow);font-size:13px;display:none}
 .invoice-paper{background:white;color:#172234;padding:25px;border:1px solid #ddd}.invoice-paper h2{font:500 25px Georgia,serif;color:#172234;margin:0}.invoice-paper .goldline{height:3px;background:var(--gold);margin:14px 0}.invoice-paper table{width:100%;border-collapse:collapse;margin-top:20px;font-size:12px}.invoice-paper th{text-align:left;background:#f4f0e8;padding:9px}.invoice-paper td{padding:9px;border-bottom:1px solid #eee}.invoice-paper .num{text-align:right}.invoice-paper .invtotal{margin-left:auto;width:220px;margin-top:18px}.invoice-paper .invtotal div{display:flex;justify-content:space-between;padding:5px}.invoice-paper .due{font-weight:bold;color:#8d6d37;border-top:1px solid #ddd}
-
 @media(min-width:650px){.grid{grid-template-columns:repeat(4,1fr)}.actions{grid-template-columns:repeat(4,1fr)}}
 @media print{body{background:white;padding:0}.top,nav,.no-print,main>.view:not(#invoiceView),#invoiceView>.section-head{display:none!important}main{padding:0;max-width:none}#invoiceView{display:block!important}.invoice-paper{border:0;padding:12mm;min-height:260mm}}
 
-/* iPhone-safe invoice metadata: keep date and number on separate rows */
-/* New Invoice form: stack date and invoice number to prevent iPhone overlap */
-#createView .row.invoice-meta{display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-auto-flow:row!important;gap:0!important;width:100%!important;align-items:stretch!important}
-#createView .row.invoice-meta>.field{display:block!important;width:100%!important;max-width:100%!important;min-width:0!important;flex:none!important;margin:12px 0!important}
-#createView .row.invoice-meta>.field input{display:block!important;width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important}
-
-/* Final iPhone date-field width fix */
-#createView .form-card {
-  min-width: 0;
-}
-
-#createView input[type="date"] {
-  display: block;
-  width: 100% !important;
-  min-width: 0 !important;
-  max-width: 100% !important;
-  box-sizing: border-box !important;
-  -webkit-appearance: none;
-  appearance: none;
-  font-size: 16px;
-  padding: 12px 10px;
-}
-
+#customerResults{margin-top:7px}
+.customer-option{display:block;width:100%;text-align:left;padding:12px;margin:6px 0;background:#fff;border:1px solid var(--line);border-radius:10px;color:var(--ink)}
+.customer-option:active{border-color:var(--gold);background:#fbf7ef}
+.customer-option strong{display:block;font-size:14px}
+.customer-option small{display:block;color:var(--muted);font-size:12px;margin-top:4px}
 </style>
 </head>
 <body>
@@ -88,18 +69,14 @@ dialog{border:0;border-radius:18px;padding:0;width:min(92vw,520px);max-height:88
 <section class="view" id="createView">
  <div class="section-head"><h2>New Invoice</h2><span class="muted">LKR · No tax</span></div>
  <div class="form-card">
-  <div class="field"><label>Customer</label><input id="invCustomerSearch" list="customerOptions" placeholder="Search customer name or phone" oninput="matchCustomer()"><datalist id="customerOptions"></datalist><input type="hidden" id="invCustomerId"></div>
-  
-<div class="field">
-  <label>Invoice Date</label>
-  <input type="date" id="invDate">
-</div>
-
-<div class="field">
-  <label>Invoice Number</label>
-  <input id="invNumber" readonly>
-</div>
-
+  <div class="field">
+   <label>Customer</label>
+   <input id="invCustomerSearch" placeholder="Search customer name or phone" autocomplete="off" oninput="renderCustomerMatches()">
+   <div id="customerResults"></div>
+   <input type="hidden" id="invCustomerId">
+  </div>
+  <div class="field"><label>Invoice Date</label><input type="date" id="invDate"></div>
+  <div class="field"><label>Invoice Number</label><input id="invNumber" readonly></div>
   <div class="field"><label>Find service / item (type to search)</label><input id="invoiceItemSearch" class="search" placeholder="Search item — no dropdown" oninput="searchInvoiceItems()"><div id="itemResults"></div></div>
   <div id="draftItems"></div>
   <div class="row"><div class="field"><label>Advance Payment (LKR)</label><input id="invAdvance" type="number" min="0" step=".01" value="0" oninput="renderDraftTotals()"></div><div class="field"><label>Notes (optional)</label><input id="invNotes" placeholder="Additional details"></div></div>
@@ -163,39 +140,40 @@ function renderCustomers(){let q=(customerSearch?.value||'').toLowerCase();custo
 function itemDialog(id){let x=db.items.find(a=>a.id===id);itemEditId.value=x?.id||'';itemModalTitle.textContent=x?'Edit Service':'Add Service';itemName.value=x?.name||'';itemPrice.value=x?.price??'';itemModal.showModal()}
 function saveItem(){let name=itemName.value.trim(),price=Number(itemPrice.value),id=itemEditId.value;if(!name||!Number.isFinite(price)||price<0){toast('Enter a valid name and price');return}let o={id:id||crypto.randomUUID(),name,price};if(id)db.items=db.items.map(x=>x.id===id?o:x);else db.items.push(o);itemModal.close();persist();toast('Service saved')}
 function renderItems(){let q=(itemSearch?.value||'').toLowerCase();itemList.innerHTML=db.items.filter(x=>x.name.toLowerCase().includes(q)).map(x=>`<div class="record"><div><strong>${esc(x.name)}</strong><small>Unit price</small></div><div class="right"><strong>${money(x.price)}</strong><div style="margin-top:6px"><button class="btn light small" onclick="itemDialog('${x.id}')">Edit</button></div></div></div>`).join('')||'<div class="empty">No services added yet.</div>'}
-
 function openInvoiceForm(){
-  draft=[];
-  invCustomerSearch.value='';
-  invCustomerId.value='';
-
-  customerOptions.innerHTML=db.customers.map(c=>
-    `<option value="${esc(c.name)} — ${esc(c.phone)}"></option>`
-  ).join('');
-
-  invDate.value=new Date().toISOString().slice(0,10);
-  invNumber.value='EDL-'+String(db.nextInvoice).padStart(5,'0');
-  invAdvance.value='0';
-  invNotes.value='';
-  invoiceItemSearch.value='';
-  itemResults.innerHTML='';
-  renderDraft();
-  showView('create');
+ draft=[];
+ invCustomerSearch.value='';
+ invCustomerId.value='';
+ customerResults.innerHTML='';
+ invDate.value=new Date().toISOString().slice(0,10);
+ invNumber.value='EDL-'+String(db.nextInvoice).padStart(5,'0');
+ invAdvance.value='0';
+ invNotes.value='';
+ invoiceItemSearch.value='';
+ itemResults.innerHTML='';
+ renderDraft();
+ showView('create');
 }
-
-
-function matchCustomer(){
-  let v=invCustomerSearch.value.trim().toLowerCase();
-
-  let c=db.customers.find(x=>
-    v===x.name.toLowerCase() ||
-    v===x.phone.toLowerCase() ||
-    v===(x.name+' — '+x.phone).toLowerCase()
-  );
-
-  invCustomerId.value=c?.id||'';
+function renderCustomerMatches(){
+ const q=invCustomerSearch.value.trim().toLowerCase();
+ invCustomerId.value='';
+ if(!q){customerResults.innerHTML='';return;}
+ const digits=q.replace(/\\D/g,'');
+ const matches=db.customers.filter(c=>
+   c.name.toLowerCase().includes(q) ||
+   (digits.length>0 && c.phone.replace(/\\D/g,'').includes(digits))
+ );
+ customerResults.innerHTML=matches.map(c=>
+   `<button type="button" class="customer-option" onclick="selectInvoiceCustomer('${esc(c.id)}')"><strong>${esc(c.name)}</strong><small>${esc(c.phone)}</small></button>`
+ ).join('') || '<div class="muted" style="padding:10px 2px">No matching customers found.</div>';
 }
-
+function selectInvoiceCustomer(id){
+ const c=db.customers.find(x=>x.id===id);
+ if(!c)return;
+ invCustomerId.value=c.id;
+ invCustomerSearch.value=c.name+' — '+c.phone;
+ customerResults.innerHTML='';
+}
 function searchInvoiceItems(){let q=invoiceItemSearch.value.toLowerCase();let arr=db.items.filter(x=>x.name.toLowerCase().includes(q));itemResults.innerHTML=q?arr.map(x=>`<div class="item-row"><div><strong>${esc(x.name)}</strong><div class="muted">${money(x.price)}</div></div><button class="btn light small" onclick="addDraftItem('${x.id}')">Add</button></div>`).join('')||'<div class="muted">No matching services.</div>':''}
 function addDraftItem(id){let x=db.items.find(a=>a.id===id);if(!x)return;draft.push({id:x.id,name:x.name,price:x.price,qty:1});renderDraft();invoiceItemSearch.value='';itemResults.innerHTML=''}
 function renderDraft(){draftItems.innerHTML=draft.map((x,i)=>`<div class="item-row"><div style="flex:1"><strong>${esc(x.name)}</strong><div class="muted">${money(x.price)} each</div><div style="display:flex;gap:6px;align-items:center;margin-top:7px"><button class="btn light small" onclick="changeQty(${i},-1)">−</button><strong>${x.qty}</strong><button class="btn light small" onclick="changeQty(${i},1)">＋</button></div></div><div class="right"><strong>${money(x.price*x.qty)}</strong><button class="btn danger small" style="margin-top:7px" onclick="removeDraft(${i})">Remove</button></div></div>`).join('')||'<div class="empty">Search and add a service to this invoice.</div>';renderDraftTotals()}
