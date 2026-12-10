@@ -1,4 +1,4 @@
-const CACHE_NAME = 'easydocs-lanka-2026-12-10-remove-url-fix6';
+const CACHE_NAME = 'easydocs-lanka-2026-12-10-footer-bottom-fix7';
 const APP_FILES = ['./', './index.html', './manifest.webmanifest'];
 self.addEventListener('install', event => {
   self.skipWaiting();

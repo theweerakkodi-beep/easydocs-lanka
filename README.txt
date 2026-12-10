@@ -1,13 +1,7 @@
-EasyDocs Lanka — Share PDF update (fix4)
+EasyDocs Lanka — Fix 7 (Invoice Footer Position)
 
-Replace these three files in the root of your GitHub repository:
-- index.html
-- manifest.webmanifest
-- sw.js
+This update preserves the Fix 6 app features and moves the thin separator line and “Thank you for choosing EasyDocs Lanka.” footer to the bottom of the invoice page. The invoice paper uses an A4-content minimum height and a flex footer so the footer sits at the bottom on short invoices and follows the content on longer invoices.
 
-Commit all three files. Download a JSON backup before testing.
-After GitHub Pages finishes deploying, close the old Safari tab and reopen the site.
+Upload/replace these three files in the repository root: index.html, manifest.webmanifest, sw.js. Commit the changes. Before updating, download a JSON backup from the app.
 
-The Share PDF button now creates a PDF of the invoice and shares the PDF file itself when the browser supports file sharing. It no longer shares the GitHub Pages URL. If file sharing is unavailable, the PDF is downloaded so it can be shared from the iPhone Files app.
-
-The PDF generation library is loaded from cdnjs, so an internet connection is needed when creating the PDF.
+The app stores records in this browser on this device. Keep regular backups.
