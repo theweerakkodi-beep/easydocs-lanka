@@ -25,9 +25,14 @@ nav button{border:0;background:none;color:#7d8490;font-size:10px;display:flex;fl
 .badge{display:inline-block;padding:4px 8px;border-radius:20px;background:#edf3ef;color:var(--green);font-size:10px}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.hidden{display:none!important}
 dialog{border:0;border-radius:18px;padding:0;width:min(92vw,520px);max-height:88vh;box-shadow:0 20px 80px #0005}dialog::backdrop{background:#10182788}.modal{padding:20px;max-height:88vh;overflow:auto}.modal h3{font:500 22px Georgia,serif;margin:0 0 12px}.toast{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:30;background:var(--navy);color:white;padding:11px 16px;border-radius:12px;box-shadow:var(--shadow);font-size:13px;display:none}
 .invoice-paper{background:white;color:#172234;padding:25px;border:1px solid #ddd}.invoice-paper h2{font:500 25px Georgia,serif;color:#172234;margin:0}.invoice-paper .goldline{height:3px;background:var(--gold);margin:14px 0}.invoice-paper table{width:100%;border-collapse:collapse;margin-top:20px;font-size:12px}.invoice-paper th{text-align:left;background:#f4f0e8;padding:9px}.invoice-paper td{padding:9px;border-bottom:1px solid #eee}.invoice-paper .num{text-align:right}.invoice-paper .invtotal{margin-left:auto;width:220px;margin-top:18px}.invoice-paper .invtotal div{display:flex;justify-content:space-between;padding:5px}.invoice-paper .due{font-weight:bold;color:#8d6d37;border-top:1px solid #ddd}
-@media(max-width:649px){.invoice-meta{display:grid;grid-template-columns:minmax(0,1fr);gap:0}.invoice-meta .field{width:100%;min-width:0}.invoice-meta input{width:100%;max-width:100%;min-width:0}}
+
 @media(min-width:650px){.grid{grid-template-columns:repeat(4,1fr)}.actions{grid-template-columns:repeat(4,1fr)}}
 @media print{body{background:white;padding:0}.top,nav,.no-print,main>.view:not(#invoiceView),#invoiceView>.section-head{display:none!important}main{padding:0;max-width:none}#invoiceView{display:block!important}.invoice-paper{border:0;padding:12mm;min-height:260mm}}
+
+/* iPhone-safe invoice metadata: keep date and number on separate rows */
+#invoiceView .invoice-meta{display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-auto-flow:row!important;gap:8px!important;width:100%!important}
+#invoiceView .invoice-meta>.field{display:block!important;width:100%!important;max-width:100%!important;min-width:0!important;flex:none!important;margin:12px 0!important}
+#invoiceView .invoice-meta>.field input{display:block!important;width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important}
 </style>
 </head>
 <body>
