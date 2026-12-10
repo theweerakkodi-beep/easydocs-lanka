@@ -20,7 +20,7 @@ main{max-width:760px;margin:auto;padding:18px}.view{display:none}.view.active{di
 .actions{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:15px}.btn{border:0;border-radius:11px;padding:12px 14px;background:var(--navy);color:white;font-weight:600;font-size:13px}.btn.gold{background:var(--gold);color:#172234}.btn.light{background:#f1ece2;color:var(--navy);border:1px solid var(--line)}.btn.danger{background:#f8e9e7;color:var(--red)}.btn.full{width:100%}.btn.small{padding:8px 10px;font-size:12px}
 nav{position:fixed;z-index:10;bottom:0;left:0;right:0;background:#fffefaed;backdrop-filter:blur(18px);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:8px 4px calc(8px + env(safe-area-inset-bottom))}
 nav button{border:0;background:none;color:#7d8490;font-size:10px;display:flex;flex-direction:column;gap:4px;align-items:center;min-width:54px}nav button b{font-size:19px;font-weight:400}nav button.active{color:var(--navy)}nav button.active b{color:var(--gold)}
-.field{margin:12px 0}.field label{display:block;font-size:12px;font-weight:650;margin-bottom:6px;color:#485363}.field input,.field textarea,.search{width:100%;border:1px solid var(--line);background:white;border-radius:10px;padding:12px;color:var(--ink);outline:none}.field input:focus,.field textarea:focus,.search:focus{border-color:var(--gold)}.row{display:flex;gap:10px}.row>*{flex:1;min-width:0}
+.field{margin:12px 0}.field label{display:block;font-size:12px;font-weight:650;margin-bottom:6px;color:#485363}.field input,.field textarea,.search{width:100%;border:1px solid var(--line);background:white;border-radius:10px;padding:12px;color:var(--ink);outline:none}.field input:focus,.field textarea:focus,.field select:focus,.search:focus{border-color:var(--gold)}.field select{width:100%;border:1px solid var(--line);background:white;border-radius:10px;padding:12px;color:var(--ink);outline:none}.row{display:flex;gap:10px}.row>*{flex:1;min-width:0}
 .item-row,.record{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.record:last-child,.item-row:last-child{border-bottom:0}.record strong{font-size:14px}.record small{display:block;color:var(--muted);font-size:11px;margin-top:4px}.record .right{text-align:right;white-space:nowrap}.empty{text-align:center;padding:28px 10px;color:var(--muted);font-size:13px}
 .totalbox{background:var(--navy);color:white;border-radius:14px;padding:15px;margin-top:14px}.total-line{display:flex;justify-content:space-between;padding:5px 0;font-size:13px}.total-line.balance{border-top:1px solid #ffffff35;margin-top:7px;padding-top:12px;font-weight:700;color:var(--gold2);font-size:16px}
 .badge{display:inline-block;padding:4px 8px;border-radius:20px;background:#edf3ef;color:var(--green);font-size:10px}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.hidden{display:none!important}
@@ -83,7 +83,7 @@ dialog{border:0;border-radius:18px;padding:0;width:min(92vw,520px);max-height:88
  </div>
  <div class="actions">
   <button class="btn gold" onclick="openInvoiceForm()">＋ New Invoice</button><button class="btn" onclick="showView('customers')">＋ Customer</button>
-  <button class="btn light" onclick="showView('items')">Manage Services</button><button class="btn light" onclick="showView('history')">Invoice History</button>
+  <button class="btn light" onclick="showView('items')">Manage Services</button><button class="btn light" onclick="showUnpaidInvoices()">Unpaid Invoices</button>
  </div>
  <div class="panel" style="margin-top:16px"><div class="section-head"><h2 style="font-size:19px">Recent Invoices</h2><button class="btn light small" onclick="showView('history')">View all</button></div><div id="recentList"></div></div>
 </section>
@@ -110,13 +110,14 @@ dialog{border:0;border-radius:18px;padding:0;width:min(92vw,520px);max-height:88
   <div class="field"><label>Invoice Number</label><input id="invNumber" readonly></div>
   <div class="field"><label>Find service / item (type to search)</label><input id="invoiceItemSearch" class="search" placeholder="Search item — no dropdown" oninput="searchInvoiceItems()"><div id="itemResults"></div></div>
   <div id="draftItems"></div>
-  <div class="row"><div class="field"><label>Advance Payment (LKR)</label><input id="invAdvance" type="number" min="0" step=".01" value="0" oninput="renderDraftTotals()"></div><div class="field"><label>Notes (optional)</label><input id="invNotes" placeholder="Additional details"></div></div>
+  <div class="row"><div class="field"><label>Advance Payment (LKR)</label><input id="invAdvance" type="number" min="0" step=".01" value="0" oninput="renderDraftTotals()"></div><div class="field"><label>Payment Method</label><select id="invPaymentMethod"><option>Cash</option><option>Bank Transfer</option><option>Card</option><option>Online Payment</option><option>Other</option></select></div></div>
+   <div class="field"><label>Notes (optional)</label><input id="invNotes" placeholder="Additional details"></div>
   <div class="totalbox"><div class="total-line"><span>Subtotal</span><strong id="draftSubtotal">LKR 0.00</strong></div><div class="total-line"><span>Advance</span><strong id="draftAdvance">LKR 0.00</strong></div><div class="total-line balance"><span>Balance Due</span><strong id="draftBalance">LKR 0.00</strong></div></div>
   <button class="btn gold full" style="margin-top:14px" onclick="saveInvoice()">Save Invoice</button>
  </div>
 </section>
 <section class="view" id="historyView">
- <div class="section-head"><h2>Invoice History</h2></div><input class="search" id="historySearch" placeholder="Search invoice, customer or phone…" oninput="renderHistory()">
+ <div class="section-head"><h2>Invoice History</h2></div><div class="tabs"><button class="btn light small" onclick="setHistoryFilter('all')">All Invoices</button><button class="btn gold small" onclick="setHistoryFilter('unpaid')">Unpaid Only</button></div><input class="search" id="historySearch" placeholder="Search invoice, customer or phone…" oninput="renderHistory()">
  <div class="panel" style="margin-top:12px" id="historyList"></div>
 </section>
 <section class="view" id="invoiceView">
@@ -137,8 +138,19 @@ dialog{border:0;border-radius:18px;padding:0;width:min(92vw,520px);max-height:88
   <div class="field"><label>Tax</label><input value="Not applicable" readonly></div>
  </div>
  <div class="panel" style="margin-top:12px">
+  <h3 style="font:500 19px Georgia,serif;margin:0 0 5px">Bank Details</h3>
+  <p class="muted">These details can appear on invoices when Bank Transfer is selected.</p>
+  <div class="field"><label>Account Name</label><input id="bankAccountName" placeholder="Account holder name"></div>
+  <div class="field"><label>Account Number</label><input id="bankAccountNumber" inputmode="numeric" placeholder="Account number"></div>
+  <div class="field"><label>Bank</label><input id="bankName" placeholder="Bank name"></div>
+  <div class="field"><label>Branch</label><input id="bankBranch" placeholder="Branch"></div>
+  <button class="btn gold full" onclick="saveBankDetails()">Save Bank Details</button>
+ </div>
+ <div class="panel" style="margin-top:12px">
   <h3 style="font:500 19px Georgia,serif;margin:0 0 5px">Backup & Restore</h3><p class="muted">This first build stores records on this device. Export a backup file regularly and keep it somewhere safe.</p>
-  <button class="btn gold full" onclick="backupData()">Download Backup JSON</button>
+  <p class="muted" id="backupStatus">Automatic on-device snapshots are enabled.</p>
+   <button class="btn light full" onclick="downloadLocalSnapshots()">Download Automatic Backup History</button>
+   <button class="btn gold full" style="margin-top:8px" onclick="backupData()">Download Backup JSON</button>
   <div class="field"><label>Restore from backup file</label><input type="file" id="restoreFile" accept=".json,application/json"></div>
   <button class="btn light full" onclick="restoreData()">Restore Backup</button>
   <p class="muted" style="margin-top:12px">Google Drive sign-in and scheduled daily cloud backup will be added in a later integration phase. They are not active in this starter build.</p>
@@ -159,13 +171,31 @@ dialog{border:0;border-radius:18px;padding:0;width:min(92vw,520px);max-height:88
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.2/html2pdf.bundle.min.js" referrerpolicy="no-referrer"></script>
 <script>
 const KEY='easydocs_lanka_v1';
-let db=loadDB(), draft=[], currentInvoiceId=null;
+let db=loadDB(), draft=[], currentInvoiceId=null, historyFilter='all';
+db.bankDetails=db.bankDetails||{accountName:'',accountNumber:'',bank:'',branch:''};
 function loadDB(){try{return JSON.parse(localStorage.getItem(KEY))||{customers:[],items:[],invoices:[],nextInvoice:1}}catch(e){return{customers:[],items:[],invoices:[],nextInvoice:1}}}
-function persist(){localStorage.setItem(KEY,JSON.stringify(db));renderAll()}
+const SNAP_KEY='easydocs_lanka_local_snapshots_v1';
+function saveLocalSnapshot(reason){
+ try{
+  let list=JSON.parse(localStorage.getItem(SNAP_KEY)||'[]');
+  list.push({createdAt:new Date().toISOString(),reason,data:JSON.stringify(db)});
+  localStorage.setItem(SNAP_KEY,JSON.stringify(list.slice(-30)));
+  const status=document.getElementById('backupStatus');
+  if(status)status.textContent=`Automatic snapshots: ${Math.min(list.length,30)} saved on this device.`;
+ }catch(e){console.warn('Local snapshot failed',e);toast('Could not create local backup snapshot. Export a backup file.')}
+}
+function createDailySnapshot(){
+ const day=new Date().toLocaleDateString('en-CA');
+ if(localStorage.getItem('easydocs_lanka_daily_snapshot_date')!==day){
+  saveLocalSnapshot('daily');
+  localStorage.setItem('easydocs_lanka_daily_snapshot_date',day);
+ }
+}
+function persist(){localStorage.setItem(KEY,JSON.stringify(db));saveLocalSnapshot('data change');renderAll()}
 function money(n){return 'LKR '+Number(n||0).toLocaleString('en-LK',{minimumFractionDigits:2,maximumFractionDigits:2})}
 function esc(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function toast(s){let t=document.getElementById('toast');t.textContent=s;t.style.display='block';setTimeout(()=>t.style.display='none',2300)}
-function showView(v){document.querySelectorAll('.view').forEach(x=>x.classList.remove('active'));document.getElementById(v+'View').classList.add('active');document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.view===v));if(v==='home')renderHome();if(v==='customers')renderCustomers();if(v==='items')renderItems();if(v==='history')renderHistory();if(v==='settings'){}window.scrollTo(0,0)}
+function showView(v){if(v==='settings')renderSettings();document.querySelectorAll('.view').forEach(x=>x.classList.remove('active'));document.getElementById(v+'View').classList.add('active');document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.view===v));if(v==='home')renderHome();if(v==='customers')renderCustomers();if(v==='items')renderItems();if(v==='history')renderHistory();if(v==='settings'){}window.scrollTo(0,0)}
 function renderAll(){renderHome();renderCustomers();renderItems();renderHistory()}
 function renderHome(){let total=db.invoices.reduce((a,x)=>a+x.total,0),adv=db.invoices.reduce((a,x)=>a+x.advance,0),bal=db.invoices.reduce((a,x)=>a+x.balance,0);statInvoices.textContent=db.invoices.length;statSales.textContent=money(total);statAdvance.textContent=money(adv);statBalance.textContent=money(bal);today.textContent=new Date().toLocaleDateString('en-LK',{weekday:'long',year:'numeric',month:'long',day:'numeric'});recentList.innerHTML=db.invoices.slice().reverse().slice(0,4).map(invoiceRow).join('')||'<div class="empty">No invoices yet. Create your first invoice.</div>'}
 function customerDialog(id){let c=db.customers.find(x=>x.id===id);customerEditId.value=c?.id||'';customerModalTitle.textContent=c?'Edit Customer':'Add Customer';customerName.value=c?.name||'';customerPhone.value=c?.phone||'';customerEmail.value=c?.email||'';customerAddress.value=c?.address||'';customerModal.showModal()}
@@ -215,11 +245,13 @@ function renderDraft(){draftItems.innerHTML=draft.map((x,i)=>`<div class="item-r
 function changeQty(i,d){draft[i].qty=Math.max(1,draft[i].qty+d);renderDraft()}
 function removeDraft(i){draft.splice(i,1);renderDraft()}
 function renderDraftTotals(){let s=draft.reduce((a,x)=>a+x.price*x.qty,0),a=Math.max(0,Math.min(Number(invAdvance.value)||0,s));draftSubtotal.textContent=money(s);draftAdvance.textContent=money(a);draftBalance.textContent=money(s-a)}
-function saveInvoice(){let c=db.customers.find(x=>x.id===invCustomerId.value);if(!c){toast('Select a saved customer');return}if(!draft.length){toast('Add at least one service');return}let total=draft.reduce((a,x)=>a+x.price*x.qty,0),advance=Number(invAdvance.value)||0;if(advance<0||advance>total){toast('Advance must be between zero and invoice total');return}let inv={id:crypto.randomUUID(),number:invNumber.value,date:invDate.value,customerId:c.id,customerName:c.name,customerPhone:c.phone,items:draft.map(x=>({...x})),total,advance,balance:total-advance,notes:invNotes.value.trim(),createdAt:new Date().toISOString()};db.invoices.push(inv);db.nextInvoice++;persist();currentInvoiceId=inv.id;renderInvoice(inv);showView('invoice');toast('Invoice saved')}
+function saveInvoice(){let c=db.customers.find(x=>x.id===invCustomerId.value);if(!c){toast('Select a saved customer');return}if(!draft.length){toast('Add at least one service');return}let total=draft.reduce((a,x)=>a+x.price*x.qty,0),advance=Number(invAdvance.value)||0;if(advance<0||advance>total){toast('Advance must be between zero and invoice total');return}let inv={id:crypto.randomUUID(),number:invNumber.value,date:invDate.value,customerId:c.id,customerName:c.name,customerPhone:c.phone,items:draft.map(x=>({...x})),total,advance,balance:total-advance,paymentMethod:invPaymentMethod.value,bankDetails:{...db.bankDetails},notes:invNotes.value.trim(),createdAt:new Date().toISOString()};db.invoices.push(inv);db.nextInvoice++;persist();currentInvoiceId=inv.id;renderInvoice(inv);showView('invoice');toast('Invoice saved')}
 function invoiceRow(x){return `<div class="record"><div><strong>${esc(x.number)} · ${esc(x.customerName)}</strong><small>${esc(x.date)} · Balance ${money(x.balance)}</small></div><div class="right"><strong>${money(x.total)}</strong><div style="margin-top:6px"><button class="btn light small" onclick="openSavedInvoice('${x.id}')">Open PDF</button></div></div></div>`}
-function renderHistory(){let q=(historySearch?.value||'').toLowerCase();historyList.innerHTML=db.invoices.slice().reverse().filter(x=>(x.number+' '+x.customerName+' '+x.customerPhone).toLowerCase().includes(q)).map(invoiceRow).join('')||'<div class="empty">No invoices found.</div>'}
+function setHistoryFilter(filter){historyFilter=filter;renderHistory()}
+function showUnpaidInvoices(){historyFilter='unpaid';showView('history');renderHistory()}
+function renderHistory(){let q=(historySearch?.value||'').toLowerCase();historyList.innerHTML=db.invoices.slice().reverse().filter(x=>(historyFilter!=='unpaid'||Number(x.balance)>0)).filter(x=>(x.number+' '+x.customerName+' '+x.customerPhone).toLowerCase().includes(q)).map(invoiceRow).join('')||'<div class="empty">'+(historyFilter==='unpaid'?'No unpaid invoices.':'No invoices found.')+'</div>'}
 function openSavedInvoice(id){let x=db.invoices.find(a=>a.id===id);if(!x)return;currentInvoiceId=id;renderInvoice(x);showView('invoice')}
-function renderInvoice(x){invoiceDocument.innerHTML=`<div style="display:flex;justify-content:space-between;gap:10px"><div style="min-width:0"><h2>EasyDocs Lanka</h2><div style="font-size:10px;letter-spacing:2px;color:#92764a;margin-top:4px">PRIVATE LIMITED</div><div style="font:italic 13px Georgia,serif;margin-top:10px">Your Trust. Our Commitment.</div><div style="font-size:11px;line-height:1.65;color:#596273;margin-top:12px">Piliyandala<br><a href="mailto:easydocslanka@gmail.com" style="color:#8d6d37;text-decoration:underline">easydocslanka@gmail.com</a><br>+94 78 799 1000</div></div><div style="text-align:right;flex-shrink:0"><div style="font-size:22px;font-family:Georgia,serif">INVOICE</div><strong>${esc(x.number)}</strong><div style="font-size:11px;color:#666;margin-top:5px">${esc(x.date)}</div></div></div><div class="goldline"></div><div style="font-size:11px;color:#666">BILL TO</div><strong>${esc(x.customerName)}</strong><div style="font-size:12px;color:#666">${esc(x.customerPhone)}</div><table><thead><tr><th>Service / Description</th><th class="num">Qty</th><th class="num">Rate</th><th class="num">Amount</th></tr></thead><tbody>${x.items.map(i=>`<tr><td>${esc(i.name)}</td><td class="num">${i.qty}</td><td class="num">${money(i.price)}</td><td class="num">${money(i.qty*i.price)}</td></tr>`).join('')}</tbody></table><div class="invtotal"><div><span>Subtotal</span><strong>${money(x.total)}</strong></div><div><span>Advance Paid</span><strong>${money(x.advance)}</strong></div><div class="due"><span>Balance Due</span><strong>${money(x.balance)}</strong></div></div>${x.notes?`<div style="margin-top:25px;font-size:12px"><strong>Notes</strong><p>${esc(x.notes)}</p></div>`:''}<div class="invoice-footer">Thank you for choosing EasyDocs Lanka.</div>`}
+function renderInvoice(x){invoiceDocument.innerHTML=`<div style="display:flex;justify-content:space-between;gap:10px"><div style="min-width:0"><h2>EasyDocs Lanka</h2><div style="font-size:10px;letter-spacing:2px;color:#92764a;margin-top:4px">PRIVATE LIMITED</div><div style="font:italic 13px Georgia,serif;margin-top:10px">Your Trust. Our Commitment.</div><div style="font-size:11px;line-height:1.65;color:#596273;margin-top:12px">Piliyandala<br><a href="mailto:easydocslanka@gmail.com" style="color:#8d6d37;text-decoration:underline">easydocslanka@gmail.com</a><br>+94 78 799 1000</div></div><div style="text-align:right;flex-shrink:0"><div style="font-size:22px;font-family:Georgia,serif">INVOICE</div><strong>${esc(x.number)}</strong><div style="font-size:11px;color:#666;margin-top:5px">${esc(x.date)}</div></div></div><div class="goldline"></div><div style="font-size:11px;color:#666">BILL TO</div><strong>${esc(x.customerName)}</strong><div style="font-size:12px;color:#666">${esc(x.customerPhone)}</div><table><thead><tr><th>Service / Description</th><th class="num">Qty</th><th class="num">Rate</th><th class="num">Amount</th></tr></thead><tbody>${x.items.map(i=>`<tr><td>${esc(i.name)}</td><td class="num">${i.qty}</td><td class="num">${money(i.price)}</td><td class="num">${money(i.qty*i.price)}</td></tr>`).join('')}</tbody></table><div class="invtotal"><div><span>Subtotal</span><strong>${money(x.total)}</strong></div><div><span>Advance Paid</span><strong>${money(x.advance)}</strong></div><div class="due"><span>Balance Due</span><strong>${money(x.balance)}</strong></div></div><div style="margin:16px 0 0;font-size:11px;color:#596273"><strong>Payment Method:</strong> ${esc(x.paymentMethod||'Not specified')}</div>${x.paymentMethod==='Bank Transfer'&&x.bankDetails&&x.bankDetails.accountNumber?`<div style="margin-top:10px;padding:10px;background:#f8f6f1;font-size:11px;line-height:1.6"><strong>Bank Transfer Details</strong><br>Account Name: ${esc(x.bankDetails.accountName)}<br>Account Number: ${esc(x.bankDetails.accountNumber)}<br>Bank: ${esc(x.bankDetails.bank)}<br>Branch: ${esc(x.bankDetails.branch)}</div>`:''}${x.notes?`<div style="margin-top:25px;font-size:12px"><strong>Notes</strong><p>${esc(x.notes)}</p></div>`:''}<div class="invoice-footer">Thank you for choosing EasyDocs Lanka.</div>`}
 async function createInvoicePdfBlob(invoice){
  if(typeof html2pdf==='undefined') throw new Error('PDF tool is still loading');
  const filename=`EasyDocs-Lanka-${String(invoice.number||'Invoice').replace(/[^a-z0-9_-]/gi,'-')}.pdf`;
@@ -277,10 +309,28 @@ async function shareInvoice(){
   toast('Could not create/share PDF. Please try again.');
  }finally{if(button){button.disabled=false;button.textContent=oldLabel}}
 }
+function renderSettings(){
+ const b=db.bankDetails||{};
+ bankAccountName.value=b.accountName||'';bankAccountNumber.value=b.accountNumber||'';
+ bankName.value=b.bank||'';bankBranch.value=b.branch||'';
+ const list=JSON.parse(localStorage.getItem(SNAP_KEY)||'[]');
+ backupStatus.textContent=`Automatic snapshots: ${list.length} saved on this device (up to 30 retained).`;
+}
+function saveBankDetails(){
+ db.bankDetails={accountName:bankAccountName.value.trim(),accountNumber:bankAccountNumber.value.trim(),bank:bankName.value.trim(),branch:bankBranch.value.trim()};
+ persist();toast('Bank details saved');
+}
+function downloadLocalSnapshots(){
+ const data=localStorage.getItem(SNAP_KEY)||'[]';
+ const blob=new Blob([data],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+ a.href=url;a.download='easydocs-lanka-automatic-backups.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+ toast('Automatic backup history downloaded');
+}
 function backupData(){let blob=new Blob([JSON.stringify({...db,backupCreatedAt:new Date().toISOString(),app:'EasyDocs Lanka'},null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='easydocs-lanka-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();URL.revokeObjectURL(a.href);toast('Backup downloaded')}
-function restoreData(){let f=restoreFile.files[0];if(!f){toast('Choose a backup JSON file first');return}let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(!Array.isArray(d.customers)||!Array.isArray(d.items)||!Array.isArray(d.invoices))throw Error();if(!confirm('Restore will replace the data currently on this device. Continue?'))return;db={customers:d.customers,items:d.items,invoices:d.invoices,nextInvoice:d.nextInvoice||d.invoices.length+1};persist();toast('Backup restored')}catch(e){toast('Invalid backup file')}};r.readAsText(f)}
+function restoreData(){let f=restoreFile.files[0];if(!f){toast('Choose a backup JSON file first');return}let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(!Array.isArray(d.customers)||!Array.isArray(d.items)||!Array.isArray(d.invoices))throw Error();if(!confirm('Restore will replace the data currently on this device. Continue?'))return;db={customers:d.customers,items:d.items,invoices:d.invoices,nextInvoice:d.nextInvoice||d.invoices.length+1,bankDetails:d.bankDetails||db.bankDetails||{accountName:'',accountNumber:'',bank:'',branch:''}};persist();toast('Backup restored')}catch(e){toast('Invalid backup file')}};r.readAsText(f)}
 function clearData(){if(!confirm('Permanently delete all customers, services and invoices from this device? Download a backup first.'))return;db={customers:[],items:[],invoices:[],nextInvoice:1};persist();toast('App data cleared')}
 renderAll();
+createDailySnapshot();
 if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
 </script>
 </body></html>
