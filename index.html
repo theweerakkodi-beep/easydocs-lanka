@@ -71,7 +71,17 @@ dialog{border:0;border-radius:18px;padding:0;width:min(92vw,520px);max-height:88
  <div class="section-head"><h2>New Invoice</h2><span class="muted">LKR · No tax</span></div>
  <div class="form-card">
   <div class="field"><label>Customer</label><input id="invCustomerSearch" list="customerOptions" placeholder="Search customer name or phone" oninput="matchCustomer()"><datalist id="customerOptions"></datalist><input type="hidden" id="invCustomerId"></div>
-  <div class="row invoice-meta"><div class="field"><label>Invoice Date</label><input type="date" id="invDate"></div><div class="field"><label>Invoice Number</label><input id="invNumber" readonly></div></div>
+  
+<div class="field">
+  <label>Invoice Date</label>
+  <input type="date" id="invDate">
+</div>
+
+<div class="field">
+  <label>Invoice Number</label>
+  <input id="invNumber" readonly>
+</div>
+
   <div class="field"><label>Find service / item (type to search)</label><input id="invoiceItemSearch" class="search" placeholder="Search item — no dropdown" oninput="searchInvoiceItems()"><div id="itemResults"></div></div>
   <div id="draftItems"></div>
   <div class="row"><div class="field"><label>Advance Payment (LKR)</label><input id="invAdvance" type="number" min="0" step=".01" value="0" oninput="renderDraftTotals()"></div><div class="field"><label>Notes (optional)</label><input id="invNotes" placeholder="Additional details"></div></div>
